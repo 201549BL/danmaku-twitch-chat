@@ -1,244 +1,663 @@
 const translations = {
   en: {
-    skipLink: "Skip to content",
-    navFeatures: "Features",
-    navPrivacy: "Privacy",
-    navInstall: "Add to Chrome",
-    languageLabel: "Choose language",
-    languageComing: "More languages coming",
-    eyebrow: "Open source · Free Chrome extension",
-    lastUpdated: "Updated 29 Aug 2026",
-    heroTitleOne: "Keep the stream fullscreen.",
-    heroTitleTwo: "Keep the chat in sight.",
-    heroBody: "Follow every reaction without looking away. Danmaku for Twitch places smooth, readable chat messages directly over live streams and VODs.",
-    heroInstall: "Add to Chrome — it's free",
-    heroDemo: "Watch the 30-sec demo",
-    trustNoAccount: "No account",
-    trustNoTracking: "No tracking",
-    trustEmotes: "Twitch + 7TV + BTTV + FFZ",
-    demoLabel: "Danmaku for Twitch demonstration",
-    floatFullscreen: "Fullscreen ready",
-    floatFullscreenSub: "Chat stays with the action",
-    floatPrivate: "Private by design",
-    floatPrivateSub: "Your settings stay local",
-    worksWith: "Works with",
-    featureKicker: "Built for the way Twitch moves",
-    featureTitle: "Chat that keeps up—and stays out of the way.",
-    featureIntro: "Tune the overlay once, then let it adapt while you watch.",
-    featureOneTitle: "Readable when chat gets wild",
-    featureOneBody: "Dynamic mode responds to bursts by adjusting message speed and throughput instead of flooding the player.",
-    featureOneTag: "Adapts automatically",
-    dynamicChipLabel: "Dynamic mode active at 2.4 times speed",
-    dynamicDemoLabel: "Danmaku-style Dynamic mode preview with chat messages moving across the player",
-    featureTwoTitle: "The emotes your community uses",
-    featureTwoBody: "Twitch, 7TV, BetterTTV, and FrankerFaceZ emotes render inline with optional badges.",
-    featureThreeTitle: "Important people stay visible",
-    featureThreeBody: "Prioritize friends, moderators, VIPs, replies, and @mentions when the conversation accelerates.",
-    peoplePreviewAlt: "Danmaku-style preview highlighting a favorite viewer, moderator, and mention",
-    featureFourTitle: "Give every chatter a signature",
-    featureFourBody: "Use Flow, Ember, or Glitch for fixed styles—or let Personalized mode assign each chatter a consistent look.",
-    featureFourTag: "Fixed or personalized",
-    usernameDemoLabel: "The same animated Flow, Ember, and Glitch username effects used by Danmaku",
-    usernameDemoHeading: "Username effects",
-    usernameDemoMode: "Personalized",
-    privacyKicker: "Private by default. Not as a setting.",
-    privacyTitle: "The stream is between you and Twitch.",
-    privacyBody: "Danmaku has no accounts, ads, analytics, telemetry, or remote data collection. Preferences stay in Chrome on your device.",
-    privacyOneTitle: "Nothing uploaded",
-    privacyOneBody: "Chat and settings never reach our servers.",
-    privacyTwoTitle: "Minimal access",
-    privacyTwoBody: "The extension runs only on twitch.tv.",
-    privacyThreeTitle: "Open source",
-    privacyThreeBody: "Read the code and verify every claim.",
-    privacyLink: "Read the plain-English privacy policy",
-    translationTitle: "Help make the Japanese translation feel native.",
-    translationBody: "Some translations are new and may sound unnatural. If you speak Japanese, your corrections can make Danmaku better for everyone.",
-    translationAction: "Suggest a correction",
-    finalKicker: "Stay with the moment",
-    finalTitle: "Your stream. Your chat. One view.",
-    finalBody: "Free, open source, and ready for your next Twitch session.",
-    finalInstall: "Add Danmaku to Chrome",
-    footerSource: "Source code",
-    footerSupport: "Support",
+    pageTitle: "Danmaku for Twitch",
+    pageDescription: "Danmaku for Twitch puts chat on the video, so you can keep the stream fullscreen and still see every reaction.",
+    channelLabel: "Twitch channel",
+    channelPlaceholder: "Any channel",
+    chatLabel: "Send a message",
+    chatSend: "Chat",
+    watch: "Watch",
+    watchLive: "Watch {channel} live",
+    chatPointer: "This is the stream's chat",
+    sideChatTitle: "Stream chat",
+    sideChatOn: "Danmaku is on: the same messages are scrolling across the video.",
+    sideChatOff: "Danmaku is off, so chat only shows here. Turn it back on from the player bar.",
+    sceneLabel: "A pretend fishing stream at dusk",
+    twitchUnavailable: "couldn't reach Twitch",
+    backToDemo: "Back to demo",
+    tryLive: "Try it on a live Twitch channel:",
+    alertSmallTitle: "New catch",
+    alertSmallBody: "Bluegill · 0.3 kg",
+    alertLegendTitle: "Legendary catch!",
+    alertLegendBody: "Koi · 14.2 kg",
+    offline: "{channel} is offline right now",
+    settings: "Danmaku settings",
+    mute: "Mute",
+    unmute: "Unmute",
+    volume: "Volume",
+    quiet: "Chat is quiet here. Try a busier channel.",
+    perSecond: "msg/s",
+    fullscreen: "Fullscreen",
+    tryHint: "The real extension, running over a pretend stream. Hover the chat on the video to bring up its toolbar: drag the toolbar to move the chat, or change rows and text size there.",
+    helpLabel: "About this demo",
+    title: "Go fullscreen. Keep the chat.",
+    intro: "Danmaku is a Chrome extension that scrolls Twitch chat right over the video, on live streams and VODs.",
+    install: "Add to Chrome",
+    noteBusyTitle: "Busy chat stays readable",
+    noteBusyBody: "When chat spikes, Dynamic mode speeds messages up instead of burying the stream. Watch for the speed tag in the corner.",
+    notePeopleTitle: "The people you follow stand out",
+    notePeopleBody: "Favorites, mods, replies and @mentions get their own look, so they don't get lost in the flow.",
+    notePlaceTitle: "Put it where you want it",
+    notePlaceBody: "Drag the toolbar on the chat to move it up or down the video. Pick a motion style and tune size, speed and opacity in the settings.",
     footerPrivacy: "Privacy",
-    footerNote: "Free and open source · Built for Twitch viewers",
+    footerChangelog: "Changelog",
+    footerSupport: "Support",
+    footerTranslate: "Suggest a translation fix",
   },
   ja: {
-    skipLink: "本文へ移動",
-    navFeatures: "機能",
-    navPrivacy: "プライバシー",
-    navInstall: "Chromeに追加",
-    languageLabel: "言語を選択",
-    languageComing: "対応言語は今後追加予定",
-    eyebrow: "オープンソース · 無料のChrome拡張機能",
-    lastUpdated: "2026年8月29日更新",
-    heroTitleOne: "全画面のまま。",
-    heroTitleTwo: "チャットも見逃さない。",
-    heroBody: "画面から目を離さず、みんなの反応を楽しめます。Twitch用弾幕は、ライブ配信やVODの動画上に読みやすいチャットを滑らかに表示します。",
-    heroInstall: "無料でChromeに追加",
-    heroDemo: "30秒のデモを見る",
-    trustNoAccount: "アカウント不要",
-    trustNoTracking: "追跡なし",
-    trustEmotes: "Twitch + 7TV + BTTV + FFZ",
-    demoLabel: "Twitch用弾幕のデモ動画",
-    floatFullscreen: "全画面に対応",
-    floatFullscreenSub: "チャットを動画上に表示",
-    floatPrivate: "プライバシー重視",
-    floatPrivateSub: "設定は端末内に保存",
-    worksWith: "対応サービス",
-    featureKicker: "Twitchの速い流れに対応",
-    featureTitle: "流れについていく、邪魔にならないチャット。",
-    featureIntro: "一度調整すれば、視聴中は自動で変化に対応します。",
-    featureOneTitle: "チャットが盛り上がっても読みやすい",
-    featureOneBody: "動的モードがチャットの急増を検知し、プレイヤーを埋め尽くさないよう表示速度と量を調整します。",
-    featureOneTag: "自動で調整",
-    dynamicChipLabel: "動的モード作動中、2.4倍速",
-    dynamicDemoLabel: "プレイヤー上をチャットが流れる弾幕風の動的モードプレビュー",
-    featureTwoTitle: "コミュニティで使われる絵文字",
-    featureTwoBody: "Twitch、7TV、BetterTTV、FrankerFaceZの絵文字を、オプションのバッジと一緒に表示します。",
-    featureThreeTitle: "大切な人の発言を見逃さない",
-    featureThreeBody: "チャットが加速しても、友人、モデレーター、VIP、返信、@メンションを優先できます。",
-    peoplePreviewAlt: "お気に入り視聴者、モデレーター、メンションを強調する弾幕風プレビュー",
-    featureFourTitle: "チャット参加者ごとに個性的な表示",
-    featureFourBody: "フロー、エンバー、グリッチを固定スタイルとして使うか、パーソナライズモードで各ユーザーに一貫した見た目を割り当てられます。",
-    featureFourTag: "固定またはパーソナライズ",
-    usernameDemoLabel: "弾幕で実際に使われるフロー、エンバー、グリッチのユーザー名アニメーション",
-    usernameDemoHeading: "ユーザー名エフェクト",
-    usernameDemoMode: "パーソナライズ",
-    privacyKicker: "設定ではなく、最初からプライベート。",
-    privacyTitle: "配信は、あなたとTwitchの間だけに。",
-    privacyBody: "アカウント、広告、解析、テレメトリ、外部へのデータ収集はありません。設定はChrome内の端末に保存されます。",
-    privacyOneTitle: "アップロードなし",
-    privacyOneBody: "チャットや設定が外部サーバーに送られることはありません。",
-    privacyTwoTitle: "必要最小限のアクセス",
-    privacyTwoBody: "拡張機能はtwitch.tvでのみ動作します。",
-    privacyThreeTitle: "オープンソース",
-    privacyThreeBody: "コードを読んで、すべての説明を確認できます。",
-    privacyLink: "わかりやすいプライバシーポリシーを読む",
-    translationTitle: "自然な日本語訳にするため、ご協力ください。",
-    translationBody: "日本語訳は公開されたばかりで、不自然な表現が含まれる可能性があります。日本語を話す方の修正提案をお待ちしています。",
-    translationAction: "翻訳の修正を提案",
-    finalKicker: "その瞬間を見逃さない",
-    finalTitle: "配信もチャットも、ひとつの画面で。",
-    finalBody: "無料・オープンソース。次のTwitch視聴ですぐに使えます。",
-    finalInstall: "DanmakuをChromeに追加",
-    footerSource: "ソースコード",
-    footerSupport: "サポート",
+    pageTitle: "Twitch用弾幕",
+    pageDescription: "Twitchのチャットを動画の上に流します。全画面のままでも、みんなの反応を見逃しません。",
+    channelLabel: "Twitchチャンネル",
+    channelPlaceholder: "チャンネル名",
+    chatLabel: "メッセージを送信",
+    chatSend: "チャット",
+    watch: "見る",
+    watchLive: "{channel} をライブで見る",
+    chatPointer: "これが配信のチャットです",
+    sideChatTitle: "配信チャット",
+    sideChatOn: "弾幕オン：同じメッセージが動画の上を流れています。",
+    sideChatOff: "弾幕オフ：チャットはここだけに表示されます。プレイヤーのバーからオンに戻せます。",
+    sceneLabel: "夕暮れの釣りデモ配信",
+    twitchUnavailable: "Twitchに接続できませんでした",
+    backToDemo: "デモに戻る",
+    tryLive: "実際のTwitchチャンネルで試す：",
+    alertSmallTitle: "釣れた！",
+    alertSmallBody: "ブルーギル · 0.3 kg",
+    alertLegendTitle: "伝説の大物！",
+    alertLegendBody: "鯉 · 14.2 kg",
+    offline: "{channel} は現在オフラインです",
+    settings: "弾幕の設定",
+    mute: "ミュート",
+    unmute: "ミュート解除",
+    volume: "音量",
+    quiet: "このチャンネルはチャットが静かです。別のチャンネルを試してください。",
+    perSecond: "件/秒",
+    fullscreen: "全画面",
+    tryHint: "実際の拡張機能が、デモ配信の上で動いています。動画の上のチャットにカーソルを合わせるとツールバーが出ます。ツールバーをドラッグして位置を変えたり、行数や文字サイズを変えたりできます。",
+    helpLabel: "このデモについて",
+    title: "全画面でも、チャットはそのまま。",
+    intro: "DanmakuはTwitchのチャットを動画の上に流すChrome拡張機能です。ライブ配信でもアーカイブでも。",
+    install: "Chromeに追加",
+    noteBusyTitle: "チャットが速くても読みやすい",
+    noteBusyBody: "チャットが急増すると、動的モードが流れる速さを上げ、配信が埋もれないようにします。右上の速度タグが目印です。",
+    notePeopleTitle: "大切な人の発言が目立つ",
+    notePeopleBody: "お気に入り、モデレーター、返信、@メンションは見た目が変わるので、流れの中でも見逃しません。",
+    notePlaceTitle: "表示する場所を自由に",
+    notePlaceBody: "チャットのツールバーをドラッグして、動画の上で表示位置を動かせます。動き方やサイズ、速さ、不透明度は設定で調整できます。",
     footerPrivacy: "プライバシー",
-    footerNote: "無料・オープンソース · Twitch視聴者のために開発",
+    footerChangelog: "更新履歴",
+    footerSupport: "サポート",
+    footerTranslate: "翻訳の修正を提案",
   },
 };
 
-let currentLocale = "en";
+let locale = "en";
+const t = (key) => translations[locale][key] ?? translations.en[key];
 
-function setLocale(locale) {
-  if (!translations[locale]) return;
-  currentLocale = locale;
-  document.documentElement.lang = locale;
+function setLocale(next) {
+  if (!translations[next]) return;
+  locale = next;
+  document.documentElement.lang = next;
+  document.title = t("pageTitle");
+  document.querySelector('meta[name="description"]')?.setAttribute("content", t("pageDescription"));
 
   document.querySelectorAll("[data-i18n]").forEach((node) => {
-    const key = node.dataset.i18n;
-    if (translations[locale][key]) node.textContent = translations[locale][key];
+    node.textContent = t(node.dataset.i18n);
   });
-
   document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
-    const key = node.dataset.i18nAria;
-    if (translations[locale][key]) node.setAttribute("aria-label", translations[locale][key]);
+    node.setAttribute("aria-label", t(node.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  document.dispatchEvent(new Event("localechange"));
+  document.querySelectorAll("[data-ja-only]").forEach((node) => {
+    node.hidden = next !== "ja";
   });
 
-  document.querySelectorAll("[data-i18n-alt]").forEach((node) => {
-    const key = node.dataset.i18nAlt;
-    if (translations[locale][key]) node.setAttribute("alt", translations[locale][key]);
-  });
-
-  document.querySelectorAll("[data-locale]").forEach((button) => {
-    button.setAttribute("aria-selected", String(button.dataset.locale === locale));
-  });
-
-  const currentLanguage = document.querySelector("[data-current-language]");
-  if (currentLanguage) currentLanguage.textContent = locale === "ja" ? "日本語" : "English";
-
-  const metadata = locale === "ja"
-    ? {
-        title: "Twitch用弾幕 — 動画上にチャットを表示",
-        description: "全画面でもTwitchチャットを見逃さない。カスタマイズ可能でプライバシーに配慮したChrome用チャットオーバーレイ。",
-      }
-    : {
-        title: "Danmaku for Twitch — Chat directly on the video",
-        description: "Keep Twitch fullscreen without losing chat. Danmaku for Twitch puts customizable, private chat overlays directly on the video.",
-      };
-
-  document.title = metadata.title;
-  document.querySelector('meta[name="description"]')?.setAttribute("content", metadata.description);
+  const toggle = document.querySelector("[data-locale-toggle]");
+  if (toggle) {
+    const other = next === "ja" ? "en" : "ja";
+    toggle.textContent = other === "ja" ? "日本語" : "English";
+    toggle.lang = other;
+  }
 
   try {
-    localStorage.setItem("danmaku-site-locale", locale);
+    localStorage.setItem("danmaku-site-locale", next);
   } catch {
-    // The language switch still works when storage is unavailable.
+    // The switch still works for this visit.
   }
 }
 
-const languageMenu = document.querySelector("[data-language-menu]");
-const languageTrigger = document.querySelector("[data-language-trigger]");
-const languagePopover = document.querySelector("[data-language-popover]");
+document.querySelector("[data-locale-toggle]")?.addEventListener("click", () => {
+  setLocale(locale === "ja" ? "en" : "ja");
+  location.reload();
+});
 
-function closeLanguageMenu() {
-  if (!languageTrigger || !languagePopover) return;
-  languageTrigger.setAttribute("aria-expanded", "false");
-  languagePopover.hidden = true;
+let savedLocale = null;
+try {
+  savedLocale = localStorage.getItem("danmaku-site-locale");
+} catch {
+  // Fall back to the browser language.
+}
+setLocale(savedLocale || (navigator.language.startsWith("ja") ? "ja" : "en"));
+
+/* Demo player: the real extension over a pretend stream, or a live Twitch
+   channel when the visitor asks for one. */
+
+const player = document.querySelector("[data-player]");
+const surface = document.querySelector("[data-surface]");
+const statusLine = document.querySelector("[data-status]");
+const playPrompt = document.querySelector("[data-play-prompt]");
+const muteButton = document.querySelector("[data-mute]");
+const volumeInput = document.querySelector("[data-volume]");
+const channelForm = document.querySelector("[data-channel-form]");
+const streamAlert = document.querySelector("[data-stream-alert]");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let channel = null;
+let emotes = new Map();
+let lastMessageAt = 0;
+let arrivals = [];
+let extension = null;
+
+const sideChat = document.querySelector("[data-side-chat]");
+const sideChatLog = document.querySelector("[data-side-chat-log]");
+const sideChatShown = matchMedia("(min-width: 761px)");
+const SIDE_CHAT_LINES = 40;
+
+function deliver(message) {
+  if (sideChatShown.matches) addSideChatLine(message);
+  if (!extension || !danmakuSettings.get("enabled") || !extension.overlay.isReady()) return;
+  extension.renderer.addMessage(message);
 }
 
-languageTrigger?.addEventListener("click", () => {
-  if (!languagePopover) return;
-  const willOpen = languagePopover.hidden;
-  languagePopover.hidden = !willOpen;
-  languageTrigger.setAttribute("aria-expanded", String(willOpen));
-  if (willOpen) languagePopover.querySelector('[aria-selected="true"]')?.focus();
-});
+function addSideChatLine({ displayName, username, color, badges = [], segments = [], text, replyTo }) {
+  const line = document.createElement("li");
+  if (replyTo) {
+    const reply = document.createElement("span");
+    reply.className = "reply";
+    reply.textContent = `↳ @${replyTo.username}: ${replyTo.quote ?? ""}`;
+    line.append(reply);
+  }
+  for (const badge of badges) {
+    const image = new Image();
+    image.className = "badge";
+    image.src = badge.src;
+    image.alt = badge.alt ?? "";
+    line.append(image);
+  }
+  const name = document.createElement("span");
+  name.className = "name";
+  name.style.color = color || "var(--accent)";
+  name.textContent = displayName || username;
+  line.append(name, ": ");
+  for (const segment of segments.length ? segments : [{ type: "text", value: text }]) {
+    if (segment.type === "image") {
+      const image = new Image();
+      image.src = segment.src;
+      image.alt = image.title = segment.alt ?? "";
+      line.append(image);
+    } else {
+      line.append(segment.value ?? "");
+    }
+  }
+  sideChatLog.append(line);
+  while (sideChatLog.childElementCount > SIDE_CHAT_LINES) sideChatLog.firstElementChild.remove();
+}
 
-document.querySelectorAll("[data-locale]").forEach((button) => {
-  button.addEventListener("click", () => {
-    setLocale(button.dataset.locale);
-    closeLanguageMenu();
-    languageTrigger?.focus();
+function renderSideChatNote() {
+  const on = danmakuSettings.get("enabled");
+  sideChat.toggleAttribute("data-danmaku-on", on);
+  document.querySelector("[data-side-chat-note]").textContent = t(on ? "sideChatOn" : "sideChatOff");
+}
+
+async function startExtension() {
+  await loadExtension(locale);
+  await danmakuSettings.load();
+
+  const overlay = new DanmakuOverlay();
+  overlay.init();
+  const renderer = new DanmakuRenderer(overlay);
+  renderer.init();
+  const mockChat = new MockChatGenerator(deliver);
+
+  const open = (url) => window.open(url, "_blank", "noopener");
+  const settingsPanel = new DanmakuSettingsPanel({
+    onMockMessage: () => mockChat.emitOne(),
+    onMockSpam: () => {
+      mockChat.emitSpam(14);
+      return true;
+    },
+    onMockHighlight: () => mockChat.emitHighlightTest(),
+    onClearMessages: () => renderer.clear(),
+    onAutoMock: (on) => (on ? mockChat.start(1000) : mockChat.stop()),
+    getStats: () => renderer.getDropStats(),
+    onOpenReview: () => open("https://chromewebstore.google.com/detail/bapmefpfibkpmbcokkbmgjcjphdnkhch/reviews"),
+    onOpenFeedback: () => open("https://github.com/201549BL/danmaku-twitch-chat/issues/new/choose"),
+    onOpenGuide: () => open("https://github.com/201549BL/danmaku-twitch-chat#usage"),
+    onOpenPrivacy: () => open("https://github.com/201549BL/danmaku-twitch-chat/blob/main/PRIVACY.md"),
+    onOpenChangelog: () => open("https://github.com/201549BL/danmaku-twitch-chat/blob/main/CHANGELOG.md"),
+    onOpenTranslationFeedback: () => open("https://github.com/201549BL/danmaku-twitch-chat/issues/new?template=translation-feedback.yml"),
   });
+  settingsPanel.init();
+  new DanmakuPlayerToggle({ onOpenSettings: () => settingsPanel.open() }).init();
+
+  danmakuSettings.addListener(() => {
+    renderer.onSettingsChange();
+    overlay.updateAppearance();
+    overlay.updateVisibility();
+    renderSideChatNote();
+  });
+  renderSideChatNote();
+
+  // The hover region editor is for people already watching, so it turns on
+  // with the first play instead of greeting first-time visitors.
+  let regionEditor = null;
+  const enableRegionEditor = () => {
+    if (regionEditor) return;
+    regionEditor = new DanmakuRegionEditor({
+      onOpenSettings: () => settingsPanel.open(),
+      getStats: () => renderer.getDropStats(),
+    });
+    regionEditor.attach(overlay);
+  };
+
+  extension = { overlay, renderer, mockChat, settingsPanel, enableRegionEditor };
+  if (!channel) {
+    enableRegionEditor();
+    demoChat.start();
+    pointAtChat();
+  }
+}
+
+// The pretend stream and its chat. Scene events drive the chat's mood and
+// the on-stream alert cards.
+const demoChat = new DemoChat(deliver, () => locale);
+const scene = new FishingStream(document.querySelector("[data-scene]"), {
+  onFrame: (expression, seconds) => window.demoFacecam?.update(expression, seconds),
+  onEvent(name) {
+    demoChat.onEvent(name);
+    if (name === "smallCatch") showAlert("alertSmallTitle", "alertSmallBody", 3000);
+    if (name === "alert") showAlert("alertLegendTitle", "alertLegendBody", 6000);
+  },
 });
 
-document.addEventListener("click", (event) => {
-  if (languageMenu && !languageMenu.contains(event.target)) closeLanguageMenu();
+let alertTimer = null;
+function showAlert(titleKey, bodyKey, duration) {
+  const width = drawCatchCard(streamAlert, {
+    title: t(titleKey),
+    body: t(bodyKey),
+    legendary: titleKey === "alertLegendTitle",
+  });
+  // One card pixel per scene pixel: the scene is 320 pixels across the player.
+  streamAlert.style.width = `calc(${width} * 100cqi / 320)`;
+  streamAlert.setAttribute("data-visible", "");
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => streamAlert.removeAttribute("data-visible"), duration);
+}
+
+// First visit only: name the scrolling lines once they are on screen.
+function pointAtChat() {
+  const pointer = document.querySelector("[data-chat-pointer]");
+  // The chat column already makes the link on wider screens.
+  if (sideChatShown.matches) return;
+  try {
+    if (localStorage.getItem("danmaku-demo-pointer-seen")) return;
+    localStorage.setItem("danmaku-demo-pointer-seen", "1");
+  } catch {
+    // Show it anyway.
+  }
+  const bandBottom = danmakuSettings.get("regionTop") + danmakuSettings.get("regionHeight");
+  pointer.style.top = `calc(${Math.min(bandBottom, 80)}% + 8px)`;
+  setTimeout(() => {
+    if (player.dataset.state !== "demo") return;
+    pointer.setAttribute("data-visible", "");
+    setTimeout(() => pointer.removeAttribute("data-visible"), 6000);
+  }, 6500);
+}
+
+function startDemo() {
+  if (reduceMotion) scene.render(25);
+  else scene.resume();
+  if (extension) demoChat.start();
+}
+
+function stopDemo() {
+  scene.stop();
+  demoChat.stop();
+  streamAlert.removeAttribute("data-visible");
+}
+
+const chat = new TwitchChat((message) => {
+  if (message.channel !== channel) return;
+  lastMessageAt = Date.now();
+  arrivals.push(lastMessageAt);
+  if (/https?:\/\//i.test(message.text)) return;
+  deliver(toExtensionMessage(message, emotes));
+});
+
+let statusNote = "";
+
+function setState(state) {
+  player.dataset.state = state;
+  renderStatus();
+}
+
+function channelLink() {
+  const link = document.createElement("a");
+  link.href = `https://www.twitch.tv/${channel}`;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = channel;
+  return link;
+}
+
+function renderStatus() {
+  const state = player.dataset.state;
+  statusLine.replaceChildren();
+  playPrompt.replaceChildren();
+  if (state === "demo") {
+    const name = document.createElement("strong");
+    name.textContent = "cozycast";
+    statusLine.append(name);
+    if (statusNote) {
+      const note = document.createElement("span");
+      note.className = "rate";
+      note.textContent = statusNote;
+      statusLine.append(note);
+    }
+  } else if (state === "offline") {
+    const [before, after] = t("offline").split("{channel}");
+    statusLine.append(before, channelLink(), after);
+  } else {
+    const dot = document.createElement("span");
+    dot.className = "live-dot";
+    statusLine.append(dot, channelLink());
+    if (state === "ready") {
+      const [before, after] = t("watchLive").split("{channel}");
+      const pill = document.createElement("span");
+      pill.className = "play-pill";
+      pill.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>';
+      pill.append(before, channel, after);
+      playPrompt.append(pill);
+      return;
+    }
+    const now = Date.now();
+    arrivals = arrivals.filter((time) => now - time < 5000);
+    const rate = document.createElement("span");
+    rate.className = "rate";
+    rate.textContent = now - lastMessageAt > 15000 ? t("quiet") : `${(arrivals.length / 5).toFixed(1)} ${t("perSecond")}`;
+    statusLine.append(rate);
+  }
+}
+
+let twitchApi = null;
+let twitchPlayer = null;
+
+function loadTwitchApi() {
+  twitchApi ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://player.twitch.tv/js/embed/v1.js";
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+  return twitchApi;
+}
+
+// Twitch's own controls are hidden (controls: false) and the frame ignores the
+// mouse while playing, so its hover overlays never show; the bar below drives it.
+// Twitch only starts playback from a click inside its frame, so the first play
+// (and any resume after Twitch pauses itself) goes through Twitch's play icon.
+async function showStream(name) {
+  await loadTwitchApi();
+  if (twitchPlayer) {
+    twitchPlayer.setChannel(name);
+    return;
+  }
+  const mount = document.createElement("div");
+  mount.className = "player-embed";
+  surface.prepend(mount);
+  twitchPlayer = new Twitch.Player(mount, {
+    channel: name,
+    parent: [location.hostname],
+    width: "100%",
+    height: "100%",
+    muted: true,
+    autoplay: false,
+    controls: false,
+  });
+  const frame = mount.querySelector("iframe");
+  frame?.removeAttribute("allowfullscreen");
+  if (frame) frame.allow = "autoplay";
+  twitchPlayer.addEventListener(Twitch.Player.ONLINE, () => player.setAttribute("data-live", ""));
+  twitchPlayer.addEventListener(Twitch.Player.OFFLINE, onOffline);
+  twitchPlayer.addEventListener(Twitch.Player.PLAYING, () => {
+    setState("playing");
+    extension?.enableRegionEditor();
+    syncSound();
+  });
+  twitchPlayer.addEventListener(Twitch.Player.PAUSE, () => setState("ready"));
+}
+
+function syncSound() {
+  const muted = twitchPlayer.getMuted();
+  muteButton.toggleAttribute("data-muted", muted);
+  muteButton.setAttribute("aria-label", t(muted ? "unmute" : "mute"));
+  volumeInput.value = muted ? 0 : twitchPlayer.getVolume();
+}
+
+muteButton.addEventListener("click", () => {
+  if (!twitchPlayer) return;
+  const unmute = twitchPlayer.getMuted();
+  twitchPlayer.setMuted(!unmute);
+  if (unmute && twitchPlayer.getVolume() === 0) twitchPlayer.setVolume(0.5);
+  syncSound();
+});
+
+volumeInput.addEventListener("input", () => {
+  if (!twitchPlayer) return;
+  const volume = Number(volumeInput.value);
+  twitchPlayer.setVolume(volume);
+  twitchPlayer.setMuted(volume === 0);
+  muteButton.toggleAttribute("data-muted", volume === 0);
+});
+
+function onOffline() {
+  if (!channel) return;
+  player.removeAttribute("data-live");
+  setState("offline");
+}
+
+async function watch(name) {
+  channel = name;
+  lastMessageAt = Date.now();
+  arrivals = [];
+  stopDemo();
+  extension?.renderer.clear();
+  sideChatLog.replaceChildren();
+  chat.join([name]);
+  chat.partAllExcept(name);
+  setState("ready");
+  showStream(name).catch(() => backToDemo(t("twitchUnavailable")));
+
+  const deadline = Date.now() + 5000;
+  while (!chat.roomId(name) && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 200));
+  const roomId = chat.roomId(name);
+  if (roomId && channel === name) emotes = await loadEmotes(roomId);
+}
+
+function backToDemo(note = "") {
+  channel = null;
+  if (chat.socket?.readyState === WebSocket.OPEN) chat.partAllExcept(null);
+  twitchPlayer?.pause();
+  player.removeAttribute("data-live");
+  extension?.renderer.clear();
+  sideChatLog.replaceChildren();
+  statusNote = note;
+  setState("demo");
+  startDemo();
+  if (note) setTimeout(() => { statusNote = ""; if (player.dataset.state === "demo") renderStatus(); }, 6000);
+}
+
+channelForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  // Takes a bare name or a pasted link such as https://www.twitch.tv/name?ref=x.
+  const [name] = channelForm.elements.channel.value.trim().toLowerCase().replace(/^.*twitch\.tv\//, "").match(/^[a-z0-9_]*/);
+  if (!name) return;
+  channelForm.elements.channel.value = "";
+  try {
+    await chat.connect();
+    watch(name);
+  } catch {
+    backToDemo(t("twitchUnavailable"));
+  }
+});
+
+document.querySelector("[data-open-settings]").addEventListener("click", () => extension?.settingsPanel.open());
+document.querySelector("[data-back-to-demo]").addEventListener("click", () => backToDemo());
+
+// Hero backdrop: demo chat drifting right to left behind the headline, at one
+// speed so lines in the same lane never catch up with each other.
+function startHeroChat() {
+  const hero = document.querySelector("[data-hero]");
+  const layer = document.querySelector("[data-hero-chat]");
+  if (reduceMotion) return;
+  const LANES = [6, 17, 28, 62, 73, 84];
+  const SPEED = 70; // px per second
+  const lines = () => {
+    const set = LINES[locale] ?? LINES.en;
+    return [...set.calm, ...set.catch];
+  };
+  let order = [];
+  let timer = null;
+
+  const spawn = (progress = 0) => {
+    if (!order.length) order = [...LANES].sort(() => Math.random() - 0.5);
+    const viewer = VIEWERS[Math.floor(Math.random() * VIEWERS.length)];
+    const pool = lines();
+    const row = document.createElement("p");
+    row.className = "hero-chat-line";
+    row.style.top = `${order.pop()}%`;
+    row.style.color = viewer.color;
+    const text = document.createElement("span");
+    for (const word of pool[Math.floor(Math.random() * pool.length)].split(" ")) {
+      const emote = emoteFor(word);
+      if (emote) {
+        const image = new Image();
+        image.src = emote;
+        image.alt = "";
+        text.append(" ", image);
+      } else {
+        text.append(` ${word}`);
+      }
+    }
+    row.append(`${viewer.name}:`, text);
+    layer.append(row);
+    const from = layer.clientWidth;
+    const to = -row.offsetWidth;
+    const duration = ((from - to) / SPEED) * 1000;
+    const animation = row.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration, easing: "linear" });
+    animation.currentTime = progress * duration;
+    animation.onfinish = () => row.remove();
+  };
+
+  // Start mid-flow so the hero is never empty on arrival.
+  [0.3, 0.42, 0.54, 0.66, 0.78, 0.9].forEach((progress) => spawn(progress));
+
+  new IntersectionObserver(([entry]) => {
+    clearInterval(timer);
+    layer.getAnimations({ subtree: true }).forEach((animation) => (entry.isIntersecting ? animation.play() : animation.pause()));
+    if (entry.isIntersecting) timer = setInterval(spawn, 1500);
+  }).observe(hero);
+}
+startHeroChat();
+
+// Visitors can chat in the demo. Messages stay on this page: they go to the
+// extension's renderer and the chat column, nowhere else. Each visitor gets a
+// guest name that sticks in this browser.
+const chatForm = document.querySelector("[data-chat-form]");
+const visitor = (() => {
+  let name = null;
+  try {
+    name = localStorage.getItem("danmaku-demo-name");
+  } catch {}
+  if (!name) {
+    name = `guest_${1000 + Math.floor(Math.random() * 9000)}`;
+    try {
+      localStorage.setItem("danmaku-demo-name", name);
+    } catch {}
+  }
+  return { name, color: "#bfa8ff" };
+})();
+let lastVisitorMessage = 0;
+chatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = chatForm.elements.message;
+  const text = input.value.trim().replace(/\s+/g, " ");
+  if (!text || player.dataset.state !== "demo" || Date.now() - lastVisitorMessage < 700) return;
+  lastVisitorMessage = Date.now();
+  input.value = "";
+  demoChat.visitorSays(visitor, text);
+});
+
+const help = document.querySelector("[data-help]");
+const helpToggle = help.querySelector("[data-help-toggle]");
+const setHelpOpen = (open) => {
+  help.toggleAttribute("data-open", open);
+  helpToggle.setAttribute("aria-expanded", String(open));
+};
+helpToggle.addEventListener("click", () => setHelpOpen(!help.hasAttribute("data-open")));
+document.addEventListener("click", (event) => !help.contains(event.target) && setHelpOpen(false));
+document.addEventListener("keydown", (event) => event.key === "Escape" && setHelpOpen(false));
+// Real fullscreen where the browser allows it on an element; otherwise (iPhone
+// Safari, embedded browsers) the player fills the window instead.
+const playerFrame = document.querySelector("[data-player-frame]");
+const fullscreenButton = document.querySelector("[data-fullscreen]");
+
+function setExpanded(expanded) {
+  playerFrame.toggleAttribute("data-expanded", expanded);
+  document.documentElement.classList.toggle("player-expanded", expanded);
+}
+
+fullscreenButton.addEventListener("click", () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+    return;
+  }
+  if (playerFrame.hasAttribute("data-expanded")) {
+    setExpanded(false);
+    return;
+  }
+  if (!document.fullscreenEnabled || !playerFrame.requestFullscreen) {
+    setExpanded(true);
+    return;
+  }
+  let settled = false;
+  playerFrame.requestFullscreen().then(() => { settled = true; }, () => { settled = true; setExpanded(true); });
+  setTimeout(() => {
+    if (!settled && !document.fullscreenElement) setExpanded(true);
+  }, 600);
+});
+
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) setExpanded(false);
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeLanguageMenu();
-    languageTrigger?.focus();
-  }
+  if (event.key === "Escape" && playerFrame.hasAttribute("data-expanded")) setExpanded(false);
 });
 
-const header = document.querySelector("[data-header]");
-const updateHeader = () => header?.classList.toggle("is-scrolled", window.scrollY > 18);
-window.addEventListener("scroll", updateHeader, { passive: true });
-updateHeader();
+// Only animate the scene while the player is on screen.
+new IntersectionObserver(([entry]) => {
+  if (player.dataset.state !== "demo" || reduceMotion) return;
+  if (entry.isIntersecting) scene.resume();
+  else scene.stop();
+}).observe(player);
 
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-  document.querySelectorAll(".reveal").forEach((node) => node.classList.add("is-visible"));
-} else {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12 });
-
-  document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
-}
-
-let preferredLocale = "en";
-try {
-  preferredLocale = localStorage.getItem("danmaku-site-locale") || (navigator.language.startsWith("ja") ? "ja" : "en");
-} catch {
-  preferredLocale = navigator.language.startsWith("ja") ? "ja" : "en";
-}
-setLocale(preferredLocale);
+document.addEventListener("localechange", () => statusLine && renderStatus());
+setInterval(() => player.dataset.state === "playing" && renderStatus(), 1000);
+setState("demo");
+startDemo();
+startExtension().catch((error) => console.error("[Danmaku demo] Extension failed to start", error));

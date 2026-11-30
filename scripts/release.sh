@@ -58,12 +58,15 @@ print(f"manifest.json: {old} -> {version}")
 print(f"CHANGELOG.md:  [Unreleased] -> [{version}] - {today}")
 PY
 
+"$REPO_ROOT/scripts/sync-site-extension.sh"
+
 cat <<EOF
 
 Next steps:
   1. Review the diff:
        git diff
-  2. Commit and tag:
+  2. Commit and tag (docs/extension may have new files):
+       git add docs/extension
        git commit -am "chore: release $VERSION"
        git tag v$VERSION
   3. Push:
