@@ -1,5 +1,5 @@
 {
-  "version": "1.8.2",
+  "version": "1.8.3",
   "js": [
     "src/shared/constants.js",
     "src/shared/i18n.js",
