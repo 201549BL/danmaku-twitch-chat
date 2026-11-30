@@ -1,0 +1,692 @@
+#danmaku-settings-panel {
+  --dsp-bg: #18181b;
+  --dsp-surface: #1f1f23;
+  --dsp-border: #35353b;
+  --dsp-border-subtle: #2a2a2e;
+  --dsp-text: #efeff1;
+  --dsp-muted: #adadb8;
+  --dsp-accent: #a970ff;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  position: fixed;
+  top: 72px;
+  right: 72px;
+  width: 336px;
+  max-height: calc(100vh - 104px);
+  background: var(--dsp-bg);
+  color: var(--dsp-text);
+  border: 1px solid var(--dsp-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  z-index: 2147483647;
+}
+
+#danmaku-settings-panel.dsp-dragging { user-select: none; }
+
+#danmaku-settings-panel .dsp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 10px 0 16px;
+  cursor: move;
+  user-select: none;
+  border-bottom: 1px solid var(--dsp-border-subtle);
+}
+
+#danmaku-settings-panel .dsp-title { font-size: 14px; font-weight: 650; }
+
+#danmaku-settings-panel .dsp-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsp-muted);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#danmaku-settings-panel .dsp-close:hover { background: var(--dsp-surface); color: var(--dsp-text); }
+
+#danmaku-settings-panel .dsp-body {
+  padding: 4px 16px 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #53535f transparent;
+}
+
+#danmaku-settings-panel .dsp-section {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--dsp-border-subtle);
+}
+
+#danmaku-settings-panel .dsp-section h3 {
+  margin: 0 0 8px;
+  color: var(--dsp-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#danmaku-settings-panel .dsp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  padding: 3px 0;
+}
+
+#danmaku-settings-panel .dsp-row-vertical {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 0;
+}
+
+#danmaku-settings-panel .dsp-row-sub {
+  min-height: 24px;
+  padding-left: 14px;
+  color: #c8c8d0;
+  font-size: 12px;
+}
+
+#danmaku-settings-panel .dsp-row-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#danmaku-settings-panel .dsp-row-label em {
+  color: #cfcfd4;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+#danmaku-settings-panel input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--dsp-accent);
+  cursor: pointer;
+}
+
+#danmaku-settings-panel input:disabled,
+#danmaku-settings-panel select:disabled,
+#danmaku-settings-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+#danmaku-settings-panel input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--dsp-accent);
+  cursor: pointer;
+}
+
+#danmaku-settings-panel input[type='text'],
+#danmaku-settings-panel select {
+  width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border: 1px solid var(--dsp-border);
+  border-radius: 4px;
+  outline: none;
+  background: #0e0e10;
+  color: var(--dsp-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+#danmaku-settings-panel select { cursor: pointer; }
+#danmaku-settings-panel input[type='text']:focus,
+#danmaku-settings-panel select:focus { border-color: var(--dsp-accent); }
+#danmaku-settings-panel input[type='text']::placeholder { color: #707078; }
+
+#danmaku-settings-panel .dsp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 7px 0;
+}
+
+#danmaku-settings-panel .dsp-field-label { margin: 9px 0 5px; }
+
+#danmaku-settings-panel .dsp-subheading {
+  margin: 14px 0 3px;
+  color: var(--dsp-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#danmaku-settings-panel .dsp-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--dsp-border);
+  border-radius: 5px;
+}
+
+#danmaku-settings-panel .dsp-segmented .dsp-btn {
+  border: 0;
+  border-right: 1px solid var(--dsp-border);
+  border-radius: 0;
+}
+
+#danmaku-settings-panel .dsp-segmented .dsp-btn:last-child { border-right: 0; }
+#danmaku-settings-panel .dsp-segmented-three { grid-template-columns: repeat(3, 1fr); }
+
+#danmaku-settings-panel .dsp-choice-list {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 10px;
+}
+
+#danmaku-settings-panel .dsp-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  cursor: pointer;
+  margin: 0 -5px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+#danmaku-settings-panel .dsp-choice:hover,
+#danmaku-settings-panel .dsp-choice:focus-within { background: rgba(169, 112, 255, 0.1); }
+
+#danmaku-settings-panel .dsp-new-badge {
+  margin-left: 2px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #3d2b58;
+  color: #e7d6ff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+#danmaku-settings-panel .dsp-username-preview {
+  margin: 8px 0 10px;
+  padding: 9px 10px 10px;
+  overflow: hidden;
+  border: 1px solid var(--dsp-border-subtle);
+  border-radius: 5px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(169, 112, 255, 0.12), transparent 42%),
+    #0e0e10;
+}
+
+#danmaku-settings-panel .dsp-username-preview-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #85858f;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#danmaku-settings-panel .dsp-username-preview-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 24px;
+}
+
+#danmaku-settings-panel .dsp-username-preview-name {
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+#danmaku-username-preview-popover {
+  --dsp-border-subtle: #2a2a2e;
+  position: fixed;
+  width: 250px;
+  max-width: calc(100vw - 20px);
+  box-sizing: border-box;
+  padding: 11px 12px 12px;
+  border: 1px solid #46464d;
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(169, 112, 255, 0.16), transparent 44%),
+    #0e0e10;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #efeff1;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  pointer-events: none;
+  z-index: 2147483647;
+}
+
+#danmaku-username-preview-popover[hidden] { display: none; }
+
+#danmaku-username-preview-popover .dsp-username-preview-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #adadb8;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#danmaku-username-preview-popover .dsp-username-preview-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 24px;
+}
+
+#danmaku-username-preview-popover .dsp-username-preview-name {
+  font-size: 20px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+#danmaku-settings-panel .dsp-preset-row,
+#danmaku-settings-panel .dsp-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 5px 0 8px;
+}
+
+#danmaku-settings-panel .dsp-preview-row .dsp-btn { flex: 1 0 calc(50% - 3px); }
+
+#danmaku-settings-panel .dsp-btn {
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--dsp-border);
+  border-radius: 4px;
+  background: var(--dsp-surface);
+  color: var(--dsp-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#danmaku-settings-panel .dsp-btn:hover { background: #29292e; }
+#danmaku-settings-panel .dsp-btn-sm { min-height: 28px; padding: 4px 7px; font-size: 11px; }
+#danmaku-settings-panel .dsp-btn-active { background: #3d2b58; color: #f3eaff; }
+#danmaku-settings-panel .dsp-btn-active:hover { background: #493267; }
+
+#danmaku-settings-panel .dsp-anim-desc,
+#danmaku-settings-panel .dsp-hint,
+#danmaku-settings-panel .dsp-diag-status {
+  margin: 6px 0;
+  color: var(--dsp-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#danmaku-settings-panel .dsp-anim-desc { min-height: 16px; }
+#danmaku-settings-panel .dsp-field-hint { margin: 0; }
+#danmaku-settings-panel .dsp-hint-leading { margin-top: 0; }
+#danmaku-settings-panel .dsp-disclosure {
+  margin: 0 -8px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--dsp-border-subtle);
+  border-radius: 6px;
+}
+
+#danmaku-settings-panel .dsp-disclosure[open] {
+  margin-top: 6px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border-color: var(--dsp-border);
+  background: #202024;
+}
+
+#danmaku-settings-panel .dsp-disclosure > summary {
+  position: relative;
+  min-height: 24px;
+  margin: 0 -6px;
+  padding: 11px 38px 11px 8px;
+  border-radius: 5px;
+  color: #d7d7dc;
+  font-weight: 550;
+  list-style: none;
+  cursor: pointer;
+}
+
+#danmaku-settings-panel .dsp-disclosure > summary:hover,
+#danmaku-settings-panel .dsp-disclosure > summary:focus-visible {
+  outline: none;
+  background: #29292e;
+  color: var(--dsp-text);
+}
+
+#danmaku-settings-panel .dsp-disclosure > summary::-webkit-details-marker { display: none; }
+
+#danmaku-settings-panel .dsp-disclosure > summary::after {
+  content: '›';
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 7px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: #2d2d33;
+  color: #d7d7dc;
+  font-size: 20px;
+  line-height: 1;
+  transform: rotate(90deg);
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+#danmaku-settings-panel .dsp-disclosure[open] > summary::after {
+  background: #3a2b4f;
+  transform: rotate(-90deg);
+}
+#danmaku-settings-panel .dsp-disclosure-body { padding: 4px 2px 12px; }
+
+#danmaku-settings-panel .dsp-inline-disclosure {
+  margin: 9px 0 2px;
+  padding: 0;
+  border: 1px solid var(--dsp-border);
+  background: #19191d;
+}
+
+#danmaku-settings-panel .dsp-inline-disclosure[open] {
+  margin: 9px 0 4px;
+  padding: 0;
+  border-color: #484850;
+  background: #29292f;
+}
+
+#danmaku-settings-panel .dsp-inline-disclosure > summary {
+  min-height: 26px;
+  margin: 0;
+  padding: 9px 40px 9px 10px;
+  color: #d7d7dc;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#danmaku-settings-panel .dsp-inline-disclosure > summary small {
+  display: block;
+  margin-top: 1px;
+  color: #85858f;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+#danmaku-settings-panel .dsp-inline-disclosure > summary::after { top: 5px; right: 6px; }
+#danmaku-settings-panel .dsp-inline-disclosure .dsp-disclosure-body {
+  padding: 7px 10px 10px;
+  border-top: 1px solid #3a3a40;
+}
+
+#danmaku-settings-panel .dsp-diag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 9px;
+  padding: 0;
+  color: var(--dsp-muted);
+  font-size: 11px;
+  line-height: 1.45;
+  list-style: none;
+}
+
+#danmaku-settings-panel .dsp-diag-list li { padding-left: 8px; border-left: 2px solid #6d4b99; }
+#danmaku-settings-panel .dsp-diag-list strong { color: var(--dsp-text); }
+
+#danmaku-settings-panel .dsp-feedback-prompt {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #5e3d89;
+  border-radius: 7px;
+  background: rgba(145, 70, 255, 0.11);
+}
+
+#danmaku-settings-panel .dsp-translation-prompt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #315f78;
+  border-radius: 7px;
+  background: rgba(29, 155, 209, 0.1);
+}
+
+#danmaku-settings-panel .dsp-translation-prompt > strong,
+#danmaku-settings-panel .dsp-translation-prompt > span { grid-column: 1; }
+
+#danmaku-settings-panel .dsp-translation-prompt > span {
+  color: var(--dsp-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+#danmaku-settings-panel .dsp-translation-prompt > .dsp-btn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  margin-right: 20px;
+}
+
+#danmaku-settings-panel .dsp-translation-dismiss {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsp-muted);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#danmaku-settings-panel .dsp-translation-dismiss:hover { color: var(--dsp-text); }
+
+#danmaku-settings-panel .dsp-release-prompt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #315f78;
+  border-radius: 7px;
+  background: rgba(29, 155, 209, 0.1);
+}
+
+#danmaku-settings-panel .dsp-release-prompt > strong,
+#danmaku-settings-panel .dsp-release-prompt > span { grid-column: 1; }
+
+#danmaku-settings-panel .dsp-release-prompt > span {
+  color: var(--dsp-muted);
+  font-size: 11px;
+}
+
+#danmaku-settings-panel .dsp-release-prompt > .dsp-btn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  margin-right: 20px;
+}
+
+#danmaku-settings-panel .dsp-release-dismiss {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsp-muted);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#danmaku-settings-panel .dsp-release-dismiss:hover { color: var(--dsp-text); }
+
+#danmaku-settings-panel .dsp-summary-badge {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #2b5266;
+  color: #d9f4ff;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+#danmaku-settings-panel .dsp-release-heading {
+  display: block;
+  margin: 2px 0 7px;
+}
+
+#danmaku-settings-panel .dsp-release-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--dsp-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#danmaku-settings-panel .dsp-release-link {
+  margin-top: 10px;
+}
+
+#danmaku-settings-panel .dsp-feedback-prompt > span {
+  padding-right: 18px;
+  color: var(--dsp-muted);
+  font-size: 11px;
+}
+
+#danmaku-settings-panel .dsp-feedback-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+#danmaku-settings-panel .dsp-feedback-dismiss {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsp-muted);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#danmaku-settings-panel .dsp-feedback-dismiss:hover { color: var(--dsp-text); }
+
+#danmaku-settings-panel .dsp-help-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+#danmaku-settings-panel .dsp-translation-callout {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 11px;
+  padding: 10px;
+  border: 1px solid #315f78;
+  border-radius: 7px;
+  background: rgba(29, 155, 209, 0.08);
+}
+
+#danmaku-settings-panel .dsp-translation-callout > strong {
+  color: var(--dsp-text);
+  font-size: 12px;
+}
+
+#danmaku-settings-panel .dsp-translation-callout > p {
+  margin: 0;
+  color: var(--dsp-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#danmaku-settings-panel .dsp-translation-callout > .dsp-btn {
+  justify-self: start;
+  margin-top: 2px;
+}
+
+#danmaku-settings-panel .dsp-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+#danmaku-settings-panel .dsp-footer .dsp-btn {
+  min-height: 28px;
+  color: #c8c8d0;
+  font-size: 11px;
+}
+
+#danmaku-settings-panel .dsp-status {
+  min-height: 14px;
+  margin-left: auto;
+  color: #7ee2a8;
+  font-size: 11px;
+}
+
+#danmaku-settings-panel [hidden] { display: none !important; }
+
+@media (max-width: 520px) {
+  #danmaku-settings-panel {
+    top: 16px;
+    right: 16px;
+    width: min(336px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #danmaku-settings-panel .dsp-disclosure > summary::after { transition: none; }
+}

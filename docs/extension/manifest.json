@@ -1,0 +1,30 @@
+{
+  "version": "1.8.2",
+  "js": [
+    "src/shared/constants.js",
+    "src/shared/i18n.js",
+    "src/shared/settings.js",
+    "src/shared/engagement.js",
+    "src/shared/release-notes.js",
+    "src/shared/translation-feedback.js",
+    "src/content/twitch-detector.js",
+    "src/content/chat-observer.js",
+    "src/content/username-effects.js",
+    "src/content/gpu-media.js",
+    "src/content/gpu-scene.js",
+    "src/content/gpu-worker.js",
+    "src/content/gpu-presentation.js",
+    "src/content/message-presentation.js",
+    "src/content/renderer.js",
+    "src/content/overlay.js",
+    "src/content/region-editor.js",
+    "src/content/mock-chat.js",
+    "src/content/settings-panel.js",
+    "src/content/player-toggle.js",
+    "src/content/index.js"
+  ],
+  "css": [
+    "src/content/overlay.css",
+    "src/content/settings-panel.css"
+  ]
+}
