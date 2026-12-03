@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Linked the extension website from the extensions page and the toolbar icon menu.
+
 ## [1.8.3] - 2026-11-30
 
 ### Changed
