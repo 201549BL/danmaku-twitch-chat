@@ -4,6 +4,7 @@
   "name": "__MSG_extensionName__",
   "version": "1.8.3",
   "description": "__MSG_extensionDescription__",
+  "homepage_url": "https://201549bl.github.io/danmaku-twitch-chat/",
   "permissions": [
     "fontSettings",
     "storage"
