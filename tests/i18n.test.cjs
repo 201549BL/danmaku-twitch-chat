@@ -84,8 +84,13 @@ test('every static settings and onboarding label has an i18n key', () => {
   const context = { chrome: { i18n: { getUILanguage: () => 'en', getMessage: () => '' } } };
   vm.runInNewContext(`${i18nSource}\nglobalThis.sourceKeys = DANMAKU_I18N_SOURCE_KEYS;`, context);
 
+  // Check the rendered markup so labels built by template helpers are covered too.
+  const settingsHtml = vm.runInNewContext(
+    `${settingsSource}\nnew DanmakuSettingsPanel().template();`,
+    { DANMAKU_CONSTANTS: { LIMITS: {} } }
+  );
   const candidates = new Set();
-  for (const source of [settingsSource, welcomeHtml]) {
+  for (const source of [settingsHtml, welcomeHtml]) {
     for (const match of source.matchAll(/>([^<>`$]+)</g)) {
       const value = match[1].replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
       if (value && !/^[×+−⚙0-9]+$/.test(value)) candidates.add(value);

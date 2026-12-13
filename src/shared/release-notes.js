@@ -2,8 +2,16 @@ const DANMAKU_RELEASE_NOTES = {
   STORAGE_KEY: 'danmakuReleaseNotes',
   ITEMS: [
     {
-      key: 'releaseNoteEmoteFallback',
-      fallback: 'Emotes that WebGPU cannot load no longer disable it or limit chat to 10 rows. Only the affected messages use the DOM renderer.',
+      key: 'releaseNoteSettingsTabs',
+      fallback: 'Settings now have four tabs. Drag the toolbar on the video to move chat, or drag an edge to resize it.',
+    },
+    {
+      key: 'releaseNoteUsernamePreview',
+      fallback: 'In Chat, open Animated usernames to preview styles and colors before choosing one.',
+    },
+    {
+      key: 'releaseNoteMotionPreview',
+      fallback: 'In Motion, hover over Adapt to busy chat or focus the switch with Tab to preview the fastest speed.',
     },
   ],
 

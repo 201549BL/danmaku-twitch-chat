@@ -52,8 +52,10 @@
         "src/content/message-presentation.js",
         "src/content/renderer.js",
         "src/content/overlay.js",
+        "src/content/tooltip.js",
         "src/content/region-editor.js",
         "src/content/mock-chat.js",
+        "src/content/motion-preview.js",
         "src/content/settings-panel.js",
         "src/content/player-toggle.js",
         "src/content/index.js"

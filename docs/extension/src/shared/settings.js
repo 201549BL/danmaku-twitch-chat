@@ -61,6 +61,7 @@ class DanmakuSettings {
   normalizeSettings(raw) {
     const source = raw || {};
     const normalized = { ...DANMAKU_CONSTANTS.DEFAULTS, ...source };
+    delete normalized.dynamicRateBoost;
     if (raw && !Object.prototype.hasOwnProperty.call(source, 'renderer')) {
       normalized.renderer = 'dom';
     }
@@ -113,7 +114,15 @@ class DanmakuSettings {
     ]) {
       normalized[key] = this.clampValue(key, normalized[key]);
     }
+    Object.assign(normalized, this.clampRegion(normalized));
     return normalized;
+  }
+
+  // The settings controls and the on-video drag handles edit the same visible band.
+  clampRegion({ regionTop = this.settings.regionTop, regionHeight = this.settings.regionHeight }) {
+    const top = this.clampValue('regionTop', regionTop);
+    const height = this.clampValue('regionHeight', regionHeight);
+    return { regionTop: top, regionHeight: Math.min(height, 100 - top) };
   }
 
   async save() {
@@ -159,15 +168,13 @@ class DanmakuSettings {
   }
 
   set(key, value) {
-    const clamped = this.clampValue(key, value);
-    if (!this._valueEqual(this.settings[key], clamped)) {
-      this.settings[key] = clamped;
-      this.notifyListeners();
-      this.scheduleSave();
-    }
+    this.setMany({ [key]: value });
   }
 
   setMany(obj) {
+    if ('regionTop' in obj || 'regionHeight' in obj) {
+      obj = { ...obj, ...this.clampRegion(obj) };
+    }
     let changed = false;
     for (const [key, value] of Object.entries(obj)) {
       const clamped = this.clampValue(key, value);
@@ -208,7 +215,7 @@ class DanmakuSettings {
       case 'opacity':
         return Math.max(limits.minOpacity, Math.min(limits.maxOpacity, value));
       case 'regionTop':
-        return Math.max(limits.minRegionTop, Math.min(limits.maxRegionTop, value));
+        return Math.max(limits.minRegionTop, Math.min(limits.maxRegionTop, 100 - limits.minRegionHeight, value));
       case 'regionHeight':
         return Math.max(limits.minRegionHeight, Math.min(limits.maxRegionHeight, value));
       case 'popFadeLifetime':

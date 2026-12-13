@@ -281,14 +281,10 @@ test('personalization options mark an unseen dummy effect as New', () => {
   const flow = makeCheckbox('duotoneFlow');
   const testPulse = makeCheckbox('duotoneTestPulse');
   const palettes = values.signaturePalettePool.map(makeCheckbox);
-  const summary = { textContent: '' };
   const panelElement = {
     querySelectorAll: (selector) => selector.includes('effect-toggle')
       ? [flow, testPulse]
       : palettes,
-    querySelector: (selector) => selector === '[data-signature-mix-summary]'
-      ? summary
-      : null,
   };
   const context = {
     console,
@@ -308,23 +304,24 @@ test('personalization options mark an unseen dummy effect as New', () => {
   assert.equal(testPulse.checked, false);
 });
 
-test('personalization hover previews can isolate an effect or color pairing', () => {
-  const source = fs.readFileSync(
-    new URL('../src/content/settings-panel.js', `file://${__filename}`),
-    'utf8'
-  );
-  assert.match(source, /addEventListener\('mouseenter', showPreview\)/);
-  assert.match(source, /addEventListener\('focusin', showPreview\)/);
-
-  const preview = { innerHTML: '', children: [], appendChild(child) { this.children.push(child); } };
+function usernamePreview() {
+  const source = ['src/shared/constants.js', 'src/content/settings-panel.js']
+    .map(file => fs.readFileSync(new URL(`../${file}`, `file://${__filename}`), 'utf8')).join('\n');
+  const preview = {
+    children: [],
+    set innerHTML(_value) { this.children.length = 0; },
+    appendChild(child) { this.children.push(child); },
+  };
   const label = { textContent: '' };
   const decorated = [];
   const context = {
     console,
     setTimeout,
     clearTimeout,
+    CSS: { supports: () => true },
     document: {
-      createElement: () => ({
+      createElement: () => Object.assign(new EventTarget(), {
+        setAttribute(key, value) { this[key] = value; },
         className: '',
         dataset: {},
         style: { color: '', setProperty: () => {} },
@@ -333,10 +330,11 @@ test('personalization hover previews can isolate an effect or color pairing', ()
       }),
     },
     window: { innerWidth: 1200, innerHeight: 1000 },
-    DANMAKU_CONSTANTS: {},
     danmakuSettings: {
       get: (key) => ({
         usernameEffectStyle: 'signature',
+        usernameEffect: 'duotoneEmber',
+        usernameEffectPalette: 'monochrome',
         signatureEffectPool: ['duotoneFlow', 'duotoneEmber', 'duotoneGlitch'],
         signaturePalettePool: ['monochrome', 'analogous', 'complementary'],
       })[key],
@@ -358,31 +356,90 @@ test('personalization hover previews can isolate an effect or color pairing', ()
     getBoundingClientRect: () => ({ left: 700, right: 1036 }),
   };
 
-  panel.renderUsernameEffectPreview({ effect: 'duotoneEmber', label: 'Ember' });
+  return { panel, preview, label, decorated };
+}
+
+test('hovering or focusing a style temporarily previews it with its saved settings', () => {
+  const { panel, preview, label, decorated } = usernamePreview();
+  const fixed = new EventTarget();
+  const off = Object.assign(new EventTarget(), { matches: () => true });
+  panel.bindUsernamePreview(fixed, 'style', { key: 'custom', label: 'Fixed' });
+  panel.bindUsernamePreview(off, 'style', { key: 'original', label: 'Off' });
+
+  fixed.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'touch' }));
+  assert.equal(decorated.length, 0);
+  fixed.dispatchEvent(new Event('pointermove'));
+  fixed.dispatchEvent(new Event('pointermove'));
+  assert.equal(label.textContent, 'Preview · Fixed');
+  assert.equal(decorated.length, 3, 'moving within a button should not restart animations');
+  assert.ok(decorated.every(entry => entry.effect === 'duotoneEmber' && entry.palette === 'monochrome'));
+
+  decorated.length = 0;
+  off.dispatchEvent(new Event('focusin'));
+  fixed.dispatchEvent(new Event('pointerleave'));
+  assert.equal(label.textContent, 'Preview · Off');
+  assert.equal(preview.children.length, 3);
+  assert.equal(decorated.length, 0);
+  off.dispatchEvent(new Event('focusout'));
+  assert.equal(label.textContent, 'Preview');
+  assert.equal(decorated.length, 3);
+  assert.ok(decorated.every(entry => entry.effect === 'duotoneFlow' && entry.palette === 'analogous'));
+});
+
+test('dropdown descriptions follow each option and cancelling restores the saved effect', () => {
+  const { panel, label } = usernamePreview();
+  const fields = new Map();
+  const field = (id) => {
+    if (!fields.has(id)) fields.set(id, Object.assign(new EventTarget(), {
+      previousElementSibling: {},
+      classList: { add() {} },
+      options: [],
+      appendChild(option) { this.options.push(option); },
+      contains(option) { return this.options.includes(option); },
+      matches() { return this.open; },
+    }));
+    return fields.get(id);
+  };
+  const get = panel.panel.querySelector;
+  panel.panel.querySelector = (selector) => selector.startsWith('#') ? field(selector) : get(selector);
+  panel.buildDescribedSelects();
+  const select = field('#dsp-usernameEffect');
+  assert.equal(field('#dsp-tip-usernameEffect').previousElementSibling.hidden, true);
+  const ember = select.options.find(option => option.value === 'duotoneEmber');
+  assert.equal(ember.textContent, 'Ember');
+  assert.match(ember['aria-description'], /Rising sparks/);
+  select.open = true;
+  ember.dispatchEvent(new Event('pointermove'));
+  select.dispatchEvent(new Event('focusout'));
+  assert.equal(label.textContent, 'Ember effect');
+  select.open = false;
+  select.dispatchEvent(new Event('focusout'));
+  assert.equal(label.textContent, 'Preview');
+});
+
+test('personalization hover previews can isolate an effect or color pairing', () => {
+  const { panel, label, decorated } = usernamePreview();
+  const effect = new EventTarget();
+  const palette = Object.assign(new EventTarget(), { matches: () => true });
+  panel.bindUsernamePreview(effect, 'effect', { key: 'duotoneEmber', label: 'Ember' });
+  panel.bindUsernamePreview(palette, 'palette', { key: 'complementary', label: 'Opposite hues' });
+  effect.dispatchEvent(new Event('pointermove'));
   assert.equal(label.textContent, 'Ember effect');
   assert.equal(decorated.length, 3);
   assert.equal(decorated.every((entry) => entry.effect === 'duotoneEmber'), true);
 
   decorated.length = 0;
-  preview.children.length = 0;
-  panel.renderUsernameEffectPreview({ palette: 'complementary', label: 'Opposite hues' });
+  palette.dispatchEvent(new Event('focusin'));
   assert.equal(label.textContent, 'Opposite hues pairing');
   assert.equal(decorated.length, 3);
   assert.equal(decorated.every((entry) => entry.palette === 'complementary'), true);
 
-  panel.optionPreview = {
-    hidden: true,
-    style: {},
-    querySelector: panel.panel.querySelector,
-    getBoundingClientRect: () => ({ width: 250, height: 80 }),
-  };
-  panel.showOptionPreview(
-    { effect: 'duotoneGlitch', label: 'Glitch' },
-    { getBoundingClientRect: () => ({ top: 980, height: 20 }) }
-  );
-  assert.equal(panel.optionPreview.hidden, false);
-  assert.equal(panel.optionPreview.style.left, '438px');
-  assert.equal(panel.optionPreview.style.top, '910px');
+  // Leaving an option restores the actual mix in the same preview.
+  decorated.length = 0;
+  palette.dispatchEvent(new Event('focusout'));
+  assert.equal(label.textContent, 'Preview');
+  assert.equal(decorated.length, 3);
+  assert.ok(decorated.every(entry => entry.effect === 'duotoneFlow' && entry.palette === 'analogous'));
 });
 
 function loadRenderer(

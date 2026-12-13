@@ -155,6 +155,12 @@ const DANMAKU_CONSTANTS = {
     gpu: { rows: 48, active: 300, rate: 120, burstRate: 120 },
   },
 
+  messageTime(base, stationary, pressure) {
+    const reduction = stationary ? 0.45 : 0.55;
+    const floor = Math.min(base, stationary ? 1.5 : 2.5);
+    return Math.max(floor, base * (1 - reduction * pressure));
+  },
+
   laneGeometry(settings, playerHeight, gpu) {
     const height = Math.max(0, playerHeight);
     const footprint = settings.get('fontSize') * height / this.REFERENCE_PLAYER_HEIGHT * 1.4;
