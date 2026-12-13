@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-14
+
 ### Added
 - Linked the extension website from the extensions page and the toolbar icon menu.
 - Added help icons for settings and an explanation on the dropped-message counter.
