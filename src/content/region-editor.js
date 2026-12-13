@@ -6,6 +6,7 @@ class DanmakuRegionEditor {
     this.container = null;
     this.rowGuides = null;
     this.hovered = false;
+    this.keyboardFocus = false;
     this.dragState = null;
     this.resizeObserver = null;
     this._statsPollId = null;
@@ -32,6 +33,7 @@ class DanmakuRegionEditor {
   build() {
     this.rowGuides = document.createElement('div');
     this.rowGuides.className = 'danmaku-row-guides';
+    this.rowGuides.setAttribute('aria-hidden', 'true');
     this.overlay.container.appendChild(this.rowGuides);
 
     this.container = document.createElement('div');
@@ -40,18 +42,37 @@ class DanmakuRegionEditor {
       <div class="dre-handle dre-handle-top" data-edge="top"></div>
       <div class="dre-handle dre-handle-bottom" data-edge="bottom"></div>
       <div class="dre-toolbar" data-edge="middle" title="Drag to move region">
+        <svg class="dre-grip" width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="4" r="1.4"/><circle cx="10" cy="4" r="1.4"/>
+          <circle cx="4" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/>
+          <circle cx="4" cy="16" r="1.4"/><circle cx="10" cy="16" r="1.4"/>
+        </svg>
         <div class="dre-quick">
-          <button class="dre-quick-btn" type="button" data-quick-action="rows-dec" title="Fewer rows">−</button>
-          <span class="dre-quick-label">Rows <em data-quick-value="rows"></em></span>
-          <button class="dre-quick-btn" type="button" data-quick-action="rows-inc" title="More rows">+</button>
+          <span class="dre-quick-label">Rows</span>
+          <div class="dre-stepper">
+            <button type="button" data-quick-action="rows-dec" title="Fewer rows"></button>
+            <span data-quick-value="rows"></span>
+            <button type="button" data-quick-action="rows-inc" title="More rows"></button>
+          </div>
         </div>
         <div class="dre-quick">
-          <button class="dre-quick-btn" type="button" data-quick-action="font-dec" title="Smaller text">−</button>
-          <span class="dre-quick-label">Size <em data-quick-value="fontSize"></em></span>
-          <button class="dre-quick-btn" type="button" data-quick-action="font-inc" title="Larger text">+</button>
+          <span class="dre-quick-label">Size</span>
+          <div class="dre-stepper">
+            <button type="button" data-quick-action="font-dec" title="Smaller text"></button>
+            <span data-quick-value="fontSize"></span>
+            <button type="button" data-quick-action="font-inc" title="Larger text"></button>
+          </div>
         </div>
-        <span class="dre-drops" data-drops title="Messages dropped in the last 10 seconds. Open settings for details." hidden></span>
-        <button class="dre-settings-btn" type="button" data-action="open-settings" title="Open danmaku settings">⚙</button>
+        <button class="dre-drops" type="button" data-drops title="" hidden>
+          <span data-drop-count></span><span class="danmaku-info-icon" aria-hidden="true"></span>
+        </button>
+        <span class="danmaku-tooltip" id="dre-drops-help" title="">The overlay skipped messages in the last 10 seconds because the queue was full or the display limit was reached. See More → Test &amp; diagnostics.</span>
+        <button class="dre-settings-btn" type="button" data-action="open-settings" title="Open danmaku settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 2h4l.6 2.6a8 8 0 0 1 1.5.7l2.4-1.4 2.8 2.8-1.4 2.4c.3.5.5 1 .6 1.5L23 11v3l-2.6.6a8 8 0 0 1-.7 1.5l1.4 2.4-2.8 2.8-2.4-1.4a8 8 0 0 1-1.5.6L14 23h-4l-.6-2.6a8 8 0 0 1-1.5-.7l-2.4 1.4-2.8-2.8 1.4-2.4a8 8 0 0 1-.6-1.5L1 14v-3l2.6-.6a8 8 0 0 1 .7-1.5L2.9 6.5l2.8-2.8 2.4 1.4a8 8 0 0 1 1.5-.6Z"/>
+            <circle cx="12" cy="12.5" r="3.5"/>
+          </svg>
+        </button>
       </div>
     `;
     if (typeof DANMAKU_I18N !== 'undefined') DANMAKU_I18N.localizeTree(this.container);
@@ -63,21 +84,29 @@ class DanmakuRegionEditor {
       );
     });
 
-    const settingsBtn = this.container.querySelector('[data-action="open-settings"]');
-    settingsBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-    settingsBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      this.onOpenSettings?.();
-    });
+    this.dropHelp = new DanmakuTooltip();
+    const drops = this.container.querySelector('[data-drops]');
+    drops.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.dropHelp.bind(drops, this.container.querySelector('#dre-drops-help'));
 
-    this.container.querySelectorAll('[data-quick-action]').forEach((btn) => {
+    this.container.querySelectorAll('[data-action], [data-quick-action]').forEach((btn) => {
+      btn.setAttribute('aria-label', btn.title);
       btn.addEventListener('pointerdown', (e) => e.stopPropagation());
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.handleQuickAction(btn.getAttribute('data-quick-action'));
+        if (btn.dataset.action === 'open-settings') this.onOpenSettings?.();
+        else this.handleQuickAction(btn.dataset.quickAction);
       });
+    });
+
+    this.container.addEventListener('focusin', (e) => {
+      this.keyboardFocus = e.target.matches(':focus-visible');
+      this.applyActive();
+    });
+    this.container.addEventListener('focusout', () => {
+      this.keyboardFocus = false;
+      this.applyActive();
     });
 
     this.update();
@@ -103,10 +132,15 @@ class DanmakuRegionEditor {
 
   updateQuickValues() {
     if (!this.container) return;
-    const rowsEl = this.container.querySelector('[data-quick-value="rows"]');
-    const fontEl = this.container.querySelector('[data-quick-value="fontSize"]');
-    if (rowsEl) rowsEl.textContent = danmakuSettings.get('rows');
-    if (fontEl) fontEl.textContent = `${danmakuSettings.get('fontSize')}px`;
+    const rows = danmakuSettings.get('rows');
+    const size = danmakuSettings.get('fontSize');
+    const limits = DANMAKU_CONSTANTS.LIMITS;
+    this.container.querySelector('[data-quick-value="rows"]').textContent = rows;
+    this.container.querySelector('[data-quick-value="fontSize"]').textContent = `${size}px`;
+    this.container.querySelector('[data-quick-action="rows-dec"]').disabled = rows <= limits.minRows;
+    this.container.querySelector('[data-quick-action="rows-inc"]').disabled = rows >= limits.maxRows;
+    this.container.querySelector('[data-quick-action="font-dec"]').disabled = size <= limits.minFontSize;
+    this.container.querySelector('[data-quick-action="font-inc"]').disabled = size >= limits.maxFontSize;
   }
 
   updateDropsBadge() {
@@ -115,13 +149,17 @@ class DanmakuRegionEditor {
     const stats = this.getStats();
     const n = stats?.recent?.total || 0;
     if (n === 0) {
+      if (badge.hidden) return;
+      this.dropHelp.hide();
+      if (badge === document.activeElement) {
+        this.container.querySelector('[data-action="open-settings"]').focus({ preventScroll: true });
+      }
       badge.hidden = true;
-      badge.textContent = '';
       badge.classList.remove('dre-drops-heavy');
       return;
     }
     badge.hidden = false;
-    badge.textContent = typeof DANMAKU_I18N === 'undefined'
+    badge.querySelector('[data-drop-count]').textContent = typeof DANMAKU_I18N === 'undefined'
       ? `⚠ ${n} dropped/10s`
       : DANMAKU_I18N.t('regionDroppedShort', `⚠ ${n} dropped/10s`, [String(n)]);
     badge.classList.toggle('dre-drops-heavy', n >= 20);
@@ -130,8 +168,16 @@ class DanmakuRegionEditor {
   onMouseMove(e) {
     if (this.dragState) return;
     if (!this.container) return;
+    if (this.keyboardFocus) {
+      this.keyboardFocus = false;
+      this.applyActive();
+    }
+    if (this.container.contains(e.target)) {
+      this.setHover(true);
+      return;
+    }
     const rect = this.container.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) {
+    if (rect.width === 0 || e.target?.closest?.('#danmaku-settings-panel')) {
       this.setHover(false);
       return;
     }
@@ -168,7 +214,8 @@ class DanmakuRegionEditor {
 
   applyActive() {
     if (!this.container) return;
-    const active = this.hovered || !!this.dragState;
+    const active = this.hovered || this.keyboardFocus || !!this.dragState;
+    if (!active) this.dropHelp.hide();
     this.container.classList.toggle('dre-active', active);
     if (this.rowGuides) this.rowGuides.classList.toggle('dre-active', active);
   }
@@ -190,9 +237,17 @@ class DanmakuRegionEditor {
   updateBandPosition() {
     if (!this.container) return;
     const top = danmakuSettings.get('regionTop');
-    const height = danmakuSettings.get('regionHeight');
+    const height = Math.min(100 - top, danmakuSettings.get('regionHeight'));
     this.container.style.top = `${top}%`;
     this.container.style.height = `${height}%`;
+
+    // Keep the toolbar off the messages and on the same side throughout a move.
+    if (this.dragState?.edge === 'middle') return;
+    const playerHeight = this.overlay.container.offsetHeight;
+    const above = playerHeight * top / 100;
+    const below = playerHeight * (100 - top - height) / 100;
+    const spaceNeeded = 60;
+    this.container.dataset.toolbar = below >= spaceNeeded ? 'below' : above >= spaceNeeded ? 'above' : 'inside';
   }
 
   updateRowGuides() {
@@ -200,6 +255,9 @@ class DanmakuRegionEditor {
     const geometry = DANMAKU_CONSTANTS.laneGeometry(danmakuSettings, this.overlay.container.offsetHeight || 0, this.overlay.container.dataset?.danmakuRenderer === 'webgpu');
     const rows = geometry.count;
     const fontSizePx = geometry.footprint;
+    // Keep the first and last labels when possible, then space the others out.
+    const pitch = rows > 1 ? geometry.top(1) - geometry.top(0) : fontSizePx;
+    const labelStep = pitch > 0 ? Math.ceil(21 / pitch) : rows;
 
     this.rowGuides.innerHTML = '';
 
@@ -212,6 +270,8 @@ class DanmakuRegionEditor {
 
       const label = document.createElement('span');
       label.className = 'danmaku-row-guide-label';
+      const showLabel = i === 0 || (i >= labelStep && (rows - 1 - i) % labelStep === 0);
+      label.hidden = fontSizePx < 18 || !showLabel;
       label.textContent = typeof DANMAKU_I18N === 'undefined'
         ? `Row ${i + 1}`
         : DANMAKU_I18N.t('regionRowNumber', `Row ${i + 1}`, [String(i + 1)]);
@@ -255,8 +315,7 @@ class DanmakuRegionEditor {
     if (edge === 'top') {
       const origBottom = origTop + origHeight;
       const newTop = Math.max(0, Math.min(origBottom - 5, origTop + dyPct));
-      danmakuSettings.set('regionTop', newTop);
-      danmakuSettings.set('regionHeight', origBottom - newTop);
+      danmakuSettings.setMany({ regionTop: newTop, regionHeight: origBottom - newTop });
     } else if (edge === 'bottom') {
       const newHeight = Math.max(5, Math.min(100 - origTop, origHeight + dyPct));
       danmakuSettings.set('regionHeight', newHeight);
@@ -279,10 +338,12 @@ class DanmakuRegionEditor {
     }
     this.dragState = null;
     if (this.container) this.container.classList.remove('dre-dragging');
+    this.updateBandPosition();
     this.applyActive();
   }
 
   destroy() {
+    this.dropHelp?.hide();
     danmakuSettings.removeListener(this._settingsListener);
     window.removeEventListener('danmaku-renderer-status', this._settingsListener);
     document.removeEventListener('mousemove', this._boundOnMouseMove);

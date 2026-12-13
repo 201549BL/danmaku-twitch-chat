@@ -16,7 +16,7 @@ test('welcome page teaches both ways to open settings', () => {
   assert.match(html, /Right-click the Danmaku button/);
 });
 
-test('settings keeps the timed prompt near the top and permanent help near diagnostics', () => {
+function createSettingsPanel() {
   const source = fs.readFileSync(
     new URL('../src/content/settings-panel.js', `file://${__filename}`),
     'utf8'
@@ -28,25 +28,95 @@ test('settings keeps the timed prompt near the top and permanent help near diagn
     DANMAKU_CONSTANTS: { LIMITS: {maxRows:48,maxActiveMessages:300,maxMessagesPerSecond:120} },
   };
   vm.runInNewContext(`${source}\nglobalThis.Panel = DanmakuSettingsPanel;`, context);
-  const html = new context.Panel().template();
+  return new context.Panel();
+}
 
-  const promptIndex = html.indexOf('data-feedback-prompt');
-  const translationPromptIndex = html.indexOf('data-translation-prompt');
-  const appearanceIndex = html.indexOf('<summary>Appearance</summary>');
-  const helpIndex = html.indexOf('<summary>Help &amp; feedback</summary>');
-  const diagnosticsIndex = html.indexOf('<summary>Test &amp; diagnostics</summary>');
+test('switching settings tabs moves focus, resets scroll and closes open help', () => {
+  const panel = createSettingsPanel();
+  let focused;
+  const targets = { '.dsp-body': { scrollTop: 90 } };
+  const tabs = ['overlay', 'motion', 'chat', 'more'].map((name) => {
+    const id = 'dsp-' + name;
+    targets['#' + id] = { hidden: name !== 'overlay' };
+    return {
+      getAttribute: (key) => key === 'aria-controls' ? id : null,
+      setAttribute(key, value) { this[key] = value; },
+      focus() { focused = this; },
+    };
+  });
+  panel.panel = {
+    querySelector: (selector) => targets[selector],
+    querySelectorAll: (selector) => selector === '[role="tab"]' ? tabs : [],
+  };
+  let helpClosed = false;
+  panel.help = { hide() { helpClosed = true; } };
 
-  assert.ok(promptIndex > 0 && promptIndex < appearanceIndex);
-  assert.ok(translationPromptIndex > 0 && translationPromptIndex < appearanceIndex);
-  assert.ok(helpIndex > appearanceIndex && helpIndex < diagnosticsIndex);
-  assert.match(html, /How is Danmaku working for you\?/);
-  assert.match(html, /Rate extension/);
-  assert.match(html, /Report a problem/);
-  assert.match(html, /Usage guide/);
-  assert.match(html, /Privacy policy/);
-  assert.match(html, /View full changelog/);
-  assert.match(html, /data-translation-callout/);
-  assert.match(html, /Suggest a correction/);
+  panel.selectTab(tabs[2]);
+
+  assert.equal(focused, tabs[2]);
+  assert.deepEqual(tabs.map(tab => tab.tabIndex), [-1, -1, 0, -1]);
+  assert.deepEqual(tabs.map(tab => tab['aria-selected']), ['false', 'false', 'true', 'false']);
+  assert.deepEqual(Object.keys(targets).filter(key => targets[key].hidden === false), ['#dsp-chat']);
+  assert.equal(targets['.dsp-body'].scrollTop, 0);
+  assert.equal(helpClosed, true);
+});
+
+test('Motion keeps automatic adaptation to a single switch alongside the speed preview', () => {
+  const html = createSettingsPanel().template();
+  const motion = html.match(/<section[^>]+id="dsp-motion"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(motion, /role="switch"[^>]+data-setting="dynamicMode"/);
+  assert.match(motion, /aria-label="Speed preview"/);
+  assert.equal(motion.match(/class="dsp-motion-track"/g).length, 1);
+  const ranges = [...motion.matchAll(/type="range" data-setting="(\w+)"/g)];
+  assert.deepEqual(ranges.map(match => match[1]), ['duration', 'popFadeLifetime']);
+});
+
+test('the username editor replaces Chat and returns focus to its opener', () => {
+  const panel = createSettingsPanel();
+  let focused;
+  const chat = {};
+  const editor = {};
+  const body = { scrollTop: 110 };
+  const targets = {
+    '[data-chat-settings]': chat,
+    '#dsp-username-editor': editor,
+    '.dsp-body': body,
+    '[data-action="back-to-chat"]': { focus() { focused = 'back'; } },
+    '[data-username-settings]': { focus() { focused = 'opener'; } },
+  };
+  panel.panel = { querySelector: (key) => targets[key] };
+  panel.help = { hide() {} };
+  panel.onAction('edit-usernames');
+  assert.equal(chat.hidden, true);
+  assert.equal(editor.hidden, false);
+  assert.equal(body.scrollTop, 0);
+  assert.equal(focused, 'back');
+  panel.onAction('back-to-chat');
+  assert.equal(editor.hidden, true);
+  assert.equal(chat.hidden, false);
+  assert.equal(focused, 'opener');
+});
+
+test('settings keeps timed prompts above overlay controls and permanent help in More', () => {
+  const html = createSettingsPanel().template();
+
+  const overlay = html.match(/<section[^>]+id="dsp-overlay"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const more = html.match(/<section[^>]+id="dsp-more"[^>]*>([\s\S]*?)<\/section>/)[1];
+
+  for (const prompt of ['data-feedback-prompt', 'data-translation-prompt', 'data-release-prompt']) {
+    assert.ok(overlay.includes(prompt));
+    assert.ok(overlay.indexOf(prompt) < overlay.indexOf('data-setting="fontFamily"'));
+  }
+  assert.match(overlay, /How is Danmaku working for you\?/);
+  assert.match(more, /Help &amp; feedback/);
+  assert.match(more, /Test &amp; diagnostics/);
+  assert.match(more, /Rate extension/);
+  assert.match(more, /Report a problem/);
+  assert.match(more, /Usage guide/);
+  assert.match(more, /Privacy policy/);
+  assert.match(more, /View full changelog/);
+  assert.match(more, /data-translation-callout/);
+  assert.match(more, /Suggest a correction/);
 });
 
 test('translation feedback callout only appears for supported localized interfaces', () => {
@@ -130,11 +200,13 @@ test('top translation prompt remains hidden after acknowledgement', async () => 
   vm.runInNewContext(`${source}\nglobalThis.Panel = DanmakuSettingsPanel;`, context);
   const panel = new context.Panel();
   const callout = { hidden: true };
-  const prompt = { hidden: true };
+  const prompt = { hidden: true, matches: (selector) => selector === ':focus-within' };
+  let tabFocused = false;
   panel.panel = {
     querySelector(selector) {
       if (selector === '[data-translation-callout]') return callout;
       if (selector === '[data-translation-prompt]') return prompt;
+      if (selector === '[role="tab"][aria-selected="true"]') return { focus() { tabFocused = true; } };
       return null;
     },
   };
@@ -146,6 +218,7 @@ test('top translation prompt remains hidden after acknowledgement', async () => 
   panel.dismissTranslationFeedbackPrompt();
   await Promise.resolve();
   assert.equal(seen, true);
+  assert.equal(tabFocused, true);
   await panel.updateTranslationFeedbackPrompt();
   assert.equal(prompt.hidden, true);
   assert.equal(callout.hidden, false);

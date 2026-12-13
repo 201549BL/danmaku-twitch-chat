@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "description": "__MSG_extensionDescription__",
   "homepage_url": "https://201549bl.github.io/danmaku-twitch-chat/",
   "permissions": [
@@ -52,8 +52,10 @@
         "src/content/message-presentation.js",
         "src/content/renderer.js",
         "src/content/overlay.js",
+        "src/content/tooltip.js",
         "src/content/region-editor.js",
         "src/content/mock-chat.js",
+        "src/content/motion-preview.js",
         "src/content/settings-panel.js",
         "src/content/player-toggle.js",
         "src/content/index.js"

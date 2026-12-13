@@ -63,6 +63,50 @@ test('new settings panels show the existing effective renderer snapshot', () => 
   assert.equal(status.textContent, 'Active renderer: WebGPU');
 });
 
+test('motion preview normally uses the selected timing regardless of busy chat adaptation', async () => {
+  const { settings, panel } = environment({animationMode: 'scroll', duration: 10, popFadeLifetime: 4});
+  await settings.load();
+  let sample;
+  panel.motionPreview = { update(...args) { sample = args; } };
+  panel.previewMotion();
+  assert.deepEqual(sample, ['scroll', 10, false]);
+  panel.previewMotion('slideUp');
+  assert.deepEqual(sample, ['slideUp', 4, false]);
+  assert.equal(settings.get('animationMode'), 'scroll');
+  settings.set('dynamicMode', false);
+  panel.previewMotion();
+  assert.deepEqual(sample, ['scroll', 10, false]);
+});
+
+test('hovering or keyboard-focusing the switch previews peak speed without enabling adaptation', async () => {
+  const { settings, panel, saves } = environment({dynamicMode: false, animationMode: 'scroll', duration: 10});
+  await settings.load();
+  const saved = saves.length;
+  const row = new EventTarget();
+  let focused = false;
+  const toggle = Object.assign(new EventTarget(), { closest: () => row, matches: () => focused });
+  let sample;
+  panel.motionPreview = { update(...args) { sample = args; } };
+  panel.bindBusyPreview(toggle);
+  panel.previewMotion();
+  row.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'touch' }));
+  assert.deepEqual(sample, ['scroll', 10, false]);
+  row.dispatchEvent(new Event('pointerenter'));
+  assert.deepEqual(sample, ['scroll', 4.5, true]);
+  row.dispatchEvent(new Event('pointerleave'));
+  assert.deepEqual(sample, ['scroll', 10, false]);
+
+  focused = true;
+  toggle.dispatchEvent(new Event('focus'));
+  assert.deepEqual(sample, ['scroll', 4.5, true]);
+  panel.previewMotion('popFade');
+  assert.deepEqual(sample, ['popFade', 2.2, true]);
+  focused = false;
+  toggle.dispatchEvent(new Event('blur'));
+  assert.deepEqual(sample, ['scroll', 10, false]);
+  assert.equal(settings.get('dynamicMode'), false);
+  assert.equal(saves.length, saved);
+});
 
 test('resetting preferences restores the Auto default', async () => {
   const { settings, panel } = environment({ renderer: 'webgpu' });

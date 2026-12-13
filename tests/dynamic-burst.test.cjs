@@ -64,6 +64,50 @@ test('maximum pressure substantially increases throughput and clears messages fa
   assert.equal(renderer._effectiveStationaryLifetime(), 2.2);
 });
 
+test('automatic adaptation scales the message rate and timing with chat pressure', () => {
+  const renderer = loadRenderer();
+  renderer._smoothedPressure = 0.5;
+  assert.equal(renderer._effectiveMaxMessagesPerSecond(), 12.5);
+  assert.equal(renderer._effectiveDuration(), 7.25);
+  assert.equal(renderer._effectiveStationaryLifetime(), 3.1);
+});
+
+test('busy chat respects duration floors without extending short messages', () => {
+  for (const [popFadeLifetime, expected] of [[2, 1.5], [1, 1]]) {
+    const renderer = loadRenderer({ duration: 3, popFadeLifetime });
+    renderer._smoothedPressure = 1;
+    assert.equal(renderer._effectiveDuration(), 2.5);
+    assert.equal(renderer._effectiveStationaryLifetime(), expected);
+  }
+});
+
+test('disabling dynamic mode immediately ignores residual pressure', () => {
+  const renderer = loadRenderer({ dynamicMode: false });
+  renderer._smoothedPressure = 1;
+  assert.equal(renderer._effectiveMaxMessagesPerSecond(), 5);
+  assert.equal(renderer._effectiveDuration(), 10);
+  assert.equal(renderer._effectiveStationaryLifetime(), 4);
+});
+
+test('dynamic tag shows the boost over the effective renderer rate only with headroom', () => {
+  const renderer = loadRenderer({ maxMessagesPerSecond: 120 });
+  const classes = new Set();
+  renderer._dynamicTag = {
+    style: {},
+    classList: { add: name => classes.add(name), remove: name => classes.delete(name) },
+  };
+  renderer._smoothedPressure = 1;
+  renderer._updateDynamicTag();
+  assert.equal(renderer._effectiveMaxMessagesPerSecond(), 30);
+  assert.match(renderer._dynamicTag.textContent, /1\.5/);
+  assert.ok(classes.has('danmaku-dynamic-tag-active'));
+
+  renderer._presentation = { state: 'gpu' };
+  renderer._updateDynamicTag();
+  assert.equal(renderer._effectiveMaxMessagesPerSecond(), 120);
+  assert.ok(!classes.has('danmaku-dynamic-tag-active'));
+});
+
 test('a temporarily full lane leaves the message queued', () => {
   const renderer = loadRenderer();
   renderer.messageQueue.push({ id: 'queued' });

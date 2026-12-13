@@ -427,7 +427,8 @@ main {
   transform: translate(-50%, 0);
 }
 
-.player[data-live] .chat-pointer { display: none; }
+.player[data-live] .chat-pointer,
+.player:has(.danmaku-region-editor.dre-active) .chat-pointer { display: none; }
 
 /* The catch card is drawn in game pixels (fishing-stream.js) and scaled up
    crisp, so it belongs to the game rather than to the facecam frame. It pops

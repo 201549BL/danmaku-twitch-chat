@@ -1,11 +1,3 @@
-const ANIM_DESCRIPTIONS = {
-  scroll: 'Classic right-to-left scroll across the player.',
-  reverse: 'Same as scroll but left-to-right.',
-  drift: 'Right-to-left scroll with a slow vertical wobble.',
-  popFade: 'Messages pop in at a random spot, hold briefly, then fade out.',
-  slideUp: 'Messages slide in from below, hold, then drift up and fade.',
-};
-
 const settingsText = (source) =>
   typeof DANMAKU_I18N === 'undefined' ? source : DANMAKU_I18N.text(source);
 const settingsMessage = (key, fallback, substitutions) =>
@@ -23,7 +15,9 @@ class DanmakuSettingsPanel {
       this.rendererStatus = event.detail;
       this.updateRendererStatus();
     };
-    this.optionPreview = null;
+    this.editingUsernames = false;
+    this.previewTarget = null;
+    this.busyHovered = false;
     this.translationFeedbackLocale = null;
     this.opened = false;
     this.autoMockOn = false;
@@ -52,13 +46,13 @@ class DanmakuSettingsPanel {
   init() {
     this.build();
     this.attach();
+    this.motionPreview = new DanmakuMotionPreview(this.panel.querySelector('.dsp-motion-preview'));
     this.buildReleaseNotes();
     this.configureTranslationFeedback();
     this.buildBadgeChips();
     this.buildTextEffectStyleOptions();
-    this.buildTextEffectOptions();
-    this.buildTextEffectPaletteOptions();
     this.buildSignatureMixOptions();
+    this.buildDescribedSelects();
     this.bindEvents();
     this.loadValues();
     this.loadFontOptions();
@@ -103,6 +97,7 @@ class DanmakuSettingsPanel {
         status.textContent = response?.error
           ? settingsText('Installed fonts are unavailable; using Default.')
           : settingsText('Fonts are read from this device and never uploaded.');
+        status.hidden = !response?.error;
       }
     } catch (error) {
       select.innerHTML = '';
@@ -133,16 +128,27 @@ class DanmakuSettingsPanel {
     }
   }
 
-  buildTextEffectOptions() {
-    const select = this.panel.querySelector('[data-setting="usernameEffect"]');
-    if (!select) return;
-    select.innerHTML = '';
-    for (const effect of DANMAKU_CONSTANTS.TEXT_EFFECTS || []) {
-      const option = document.createElement('option');
-      option.value = effect.key;
-      option.textContent = settingsText(effect.label);
-      select.appendChild(option);
-    }
+  previewMotion(mode = danmakuSettings.get('animationMode')) {
+    const stationary = DANMAKU_CONSTANTS.STATIONARY_MODES.includes(mode);
+    const duration = danmakuSettings.get(stationary ? 'popFadeLifetime' : 'duration');
+    const busy = this.busyHovered || !!this.busySwitch?.matches(':focus-visible');
+    const time = busy ? DANMAKU_CONSTANTS.messageTime(duration, stationary, 1) : duration;
+    this.motionPreview?.update(mode, time, busy);
+  }
+
+  bindBusyPreview(toggle) {
+    this.busySwitch = toggle;
+    const row = toggle.closest('.dsp-row');
+    const hover = (event) => {
+      if (event.pointerType === 'touch') return;
+      this.busyHovered = event.type === 'pointerenter';
+      this.previewMotion();
+    };
+    row.addEventListener('pointerenter', hover);
+    row.addEventListener('pointerleave', hover);
+    row.addEventListener('pointercancel', hover);
+    toggle.addEventListener('focus', () => this.previewMotion());
+    toggle.addEventListener('blur', () => this.previewMotion());
   }
 
   buildTextEffectStyleOptions() {
@@ -157,19 +163,122 @@ class DanmakuSettingsPanel {
       button.setAttribute('data-value', style.key);
       button.textContent = settingsText(style.label);
       container.appendChild(button);
+      this.bindChoiceHelp(button, style);
+      this.bindUsernamePreview(button, 'style', style);
+    }
+    this.buildOptionGuide('usernameEffectStyle', DANMAKU_CONSTANTS.TEXT_EFFECT_STYLES);
+  }
+
+  bindUsernamePreview(target, key, entry) {
+    const preview = { [key]: entry.key, label: settingsText(entry.label) };
+    const showPreview = (event) => {
+      if (event.pointerType === 'touch' || this.previewTarget === target) return;
+      if (event.type === 'focusin' && !event.target.matches(':focus-visible')) return;
+      this.previewTarget = target;
+      this.renderUsernameEffectPreview(preview);
+    };
+    const resetPreview = () => {
+      if (this.previewTarget === target) this.resetUsernamePreview();
+    };
+    // Opening the editor can place a style button under a stationary pointer.
+    target.addEventListener('pointermove', showPreview);
+    target.addEventListener('pointerleave', resetPreview);
+    target.addEventListener('focusin', showPreview);
+    target.addEventListener('focusout', resetPreview);
+  }
+
+  resetUsernamePreview() {
+    this.previewTarget = null;
+    this.renderUsernameEffectPreview();
+  }
+
+  bindChoiceHelp(control, entry, hoverTarget = control) {
+    const tip = document.createElement('span');
+    tip.id = `dsp-tip-${control.dataset.action}-${entry.key}`;
+    tip.className = 'danmaku-tooltip';
+    tip.textContent = settingsText(entry.description);
+    this.panel.appendChild(tip);
+    this.help.bind(control, tip, {
+      pinOnClick: false,
+      hoverTarget,
+      group: control.closest('[data-signature-mix-settings]'),
+    });
+  }
+
+  buildOptionGuide(key, entries) {
+    const tip = this.panel.querySelector(`#dsp-tip-${key}`);
+    for (const entry of entries) {
+      const row = document.createElement('span');
+      const name = document.createElement('strong');
+      name.textContent = settingsText(entry.label);
+      row.append(name, ' ', settingsText(entry.description));
+      tip.appendChild(row);
     }
   }
 
-  buildTextEffectPaletteOptions() {
-    const select = this.panel.querySelector('[data-setting="usernameEffectPalette"]');
-    if (!select) return;
-    select.innerHTML = '';
-    for (const palette of DANMAKU_CONSTANTS.TEXT_EFFECT_PALETTES || []) {
-      const option = document.createElement('option');
-      option.value = palette.key;
-      option.textContent = settingsText(palette.label);
-      select.appendChild(option);
-    }
+  buildDescribedSelects() {
+    // Customizable native selects expose each option to CSS and focus events.
+    // With an OS picker, keep the comparison guide next to the field.
+    const inline = CSS.supports('appearance: base-select') && CSS.supports('selector(::picker(select))');
+    const build = (key, entries, previewKey) => {
+      const select = this.panel.querySelector(`#dsp-${key}`);
+      if (inline) {
+        select.classList.add('dsp-described');
+        this.panel.querySelector(`#dsp-tip-${key}`).previousElementSibling.hidden = true;
+        if (key === 'animationMode') {
+          const preview = (event) => {
+            if (event.target.tagName === 'OPTION' && event.target.value !== this.motionPreview.mode) {
+              this.previewMotion(event.target.value);
+            }
+          };
+          // Opening the picker under a stationary pointer must not override keyboard focus.
+          select.addEventListener('pointermove', preview);
+          select.addEventListener('focusin', preview);
+          select.addEventListener('pointerleave', () => this.previewMotion());
+          select.addEventListener('focusout', () => {
+            if (!select.matches(':open')) this.previewMotion();
+          });
+        }
+        if (previewKey) {
+          // Escape can close the picker without a pointerleave on the hovered
+          // option. Keyboard focus may still be on a different option.
+          select.addEventListener('focusout', () => {
+            if (!select.matches(':open') && select.contains(this.previewTarget)) {
+              this.resetUsernamePreview();
+            }
+          });
+        }
+      } else {
+        this.buildOptionGuide(key, entries);
+      }
+      for (const entry of entries) {
+        const option = document.createElement('option');
+        option.value = entry.key;
+        option.textContent = settingsText(entry.label);
+        option.setAttribute('aria-label', option.textContent);
+        option.setAttribute('aria-description', settingsText(entry.description));
+        if (inline && previewKey) this.bindUsernamePreview(option, previewKey, entry);
+        select.appendChild(option);
+      }
+    };
+    build('usernameEffect', DANMAKU_CONSTANTS.TEXT_EFFECTS, 'effect');
+    build('usernameEffectPalette', DANMAKU_CONSTANTS.TEXT_EFFECT_PALETTES, 'palette');
+    build('usernameEffectScope', [
+      { key: 'favorites', label: 'Favorites only', description: 'Animate names that match your favorite chatters or badge roles.' },
+      { key: 'everyone', label: 'All chatters', description: 'With the DOM renderer, busy chat limits effects to favorites.' },
+    ]);
+    build('animationMode', [
+      { key: 'scroll', label: 'Scroll', description: 'Classic right-to-left scroll across the player.' },
+      { key: 'reverse', label: 'Reverse', description: 'Same as scroll but left-to-right.' },
+      { key: 'drift', label: 'Drift', description: 'Right-to-left scroll with a slow vertical wobble.' },
+      { key: 'popFade', label: 'Pop & fade', description: 'Messages pop in at a random spot, hold briefly, then fade out.' },
+      { key: 'slideUp', label: 'Slide up', description: 'Messages slide in from below, hold, then drift up and fade.' },
+    ]);
+    build('renderer', [
+      { key: 'dom', label: 'DOM', description: 'Use up to 10 rows, 100 active messages and a base rate of 20 messages per second.' },
+      { key: 'auto', label: 'Auto (default)', description: 'Use WebGPU when available and fall back to DOM.' },
+      { key: 'webgpu', label: 'WebGPU', description: 'Use GPU acceleration for up to 48 rows and 300 active messages.' },
+    ]);
   }
 
   buildSignatureMixOptions() {
@@ -193,22 +302,13 @@ class DanmakuSettingsPanel {
         label.appendChild(checkbox);
         label.appendChild(text);
         label.appendChild(badge);
-        const showPreview = () => this.showOptionPreview(
-          {
-            [previewKey]: entry.key,
-            label: settingsText(entry.label),
-          },
-          label
-        );
-        label.addEventListener('mouseenter', showPreview);
-        label.addEventListener('mouseleave', () => this.hideOptionPreview());
-        label.addEventListener('focusin', showPreview);
-        label.addEventListener('focusout', (event) => {
-          if (!label.contains(event.relatedTarget)) this.hideOptionPreview();
-        });
+        this.bindUsernamePreview(label, previewKey, entry);
         container.appendChild(label);
+        this.bindChoiceHelp(checkbox, entry, label);
       }
     };
+    this.buildOptionGuide('signatureEffects', DANMAKU_CONSTANTS.TEXT_EFFECTS);
+    this.buildOptionGuide('signaturePalettes', DANMAKU_CONSTANTS.TEXT_EFFECT_PALETTES);
     buildPool(
       '[data-signature-effect-pool]',
       DANMAKU_CONSTANTS.TEXT_EFFECTS,
@@ -226,326 +326,324 @@ class DanmakuSettingsPanel {
   build() {
     this.panel = document.createElement('div');
     this.panel.id = 'danmaku-settings-panel';
+    this.panel.setAttribute('role', 'dialog');
+    this.panel.setAttribute('aria-label', 'Settings');
     this.panel.innerHTML = this.template();
     if (typeof DANMAKU_I18N !== 'undefined') DANMAKU_I18N.localizeTree(this.panel);
     this.panel.style.display = 'none';
   }
 
   template() {
+    // The help button is a sibling of the label so it never toggles its control.
+    const info = (id, hint = '') => `
+      <button type="button" class="dsp-info"><span class="danmaku-info-icon" aria-hidden="true"></span></button>
+      <span class="danmaku-tooltip" id="dsp-tip-${id}">${hint}</span>`;
+    const caption = (id, label, hint = '') => `
+      <span class="dsp-caption">
+        <label for="dsp-${id}">${label}</label>
+        ${info(id, hint)}
+      </span>`;
+    const choiceHeading = (id, label) => `
+      <span class="dsp-caption dsp-choice-heading">
+        <strong>${label}</strong>
+        ${info(id)}
+      </span>`;
     return `
       <div class="dsp-header" data-drag-handle>
-        <span class="dsp-title">Danmaku</span>
+        <span class="dsp-title">
+          <svg class="dsp-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="6" cy="9" r="2" fill="#ff85cf"/>
+            <circle cx="10" cy="16" r="2" fill="#71ef94"/>
+            <circle cx="5" cy="23" r="2" fill="#ffd166"/>
+            <path d="M11 9h18M15 16h11M10 23h14" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          Danmaku
+        </span>
+        <span class="dsp-status" data-status role="status"></span>
+        <input type="checkbox" role="switch" data-setting="enabled" aria-label="Enabled" title="Toggle Danmaku Chat Overlay" />
         <button class="dsp-close" type="button" title="Close settings" aria-label="Close settings">×</button>
       </div>
+      <div class="dsp-tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="dsp-tab-overlay" aria-controls="dsp-overlay" aria-selected="true">Overlay</button>
+        <button type="button" role="tab" id="dsp-tab-motion" aria-controls="dsp-motion" aria-selected="false" tabindex="-1">Motion</button>
+        <button type="button" role="tab" id="dsp-tab-chat" aria-controls="dsp-chat" aria-selected="false" tabindex="-1">Chat</button>
+        <button type="button" role="tab" id="dsp-tab-more" aria-controls="dsp-more" aria-selected="false" tabindex="-1">More</button>
+      </div>
       <div class="dsp-body">
-        <section class="dsp-section">
-          <h3>Overlay</h3>
-          <label class="dsp-row">
-            <span>Enabled</span>
-            <input type="checkbox" data-setting="enabled" />
-          </label>
-          <label class="dsp-row">
-            <span>Fullscreen only</span>
-            <input type="checkbox" data-setting="fullscreenOnly" />
-          </label>
-        </section>
+        <section role="tabpanel" id="dsp-overlay" aria-labelledby="dsp-tab-overlay">
+          <aside class="dsp-prompt" data-release-prompt hidden>
+            <strong data-release-prompt-title></strong>
+            <button class="dsp-link" type="button" data-action="show-whats-new">See what's new</button>
+            <button class="dsp-close" type="button" data-action="dismiss-whats-new" aria-label="Dismiss release notes">×</button>
+          </aside>
+          <aside class="dsp-prompt" data-translation-prompt hidden>
+            <strong>Help improve this translation</strong>
+            <button class="dsp-link" type="button" data-action="open-translation-feedback">Suggest a correction</button>
+            <button class="dsp-close" type="button" data-action="dismiss-translation-feedback" aria-label="Dismiss translation request">×</button>
+          </aside>
+          <aside class="dsp-prompt" data-feedback-prompt hidden>
+            <strong>How is Danmaku working for you?</strong>
+            <div class="dsp-feedback-actions">
+              <button class="dsp-link" type="button" data-action="open-review">Rate extension</button>
+              <button class="dsp-link" type="button" data-action="open-feedback">Send feedback</button>
+            </div>
+            <button class="dsp-close" type="button" data-action="dismiss-feedback" aria-label="Dismiss feedback request">×</button>
+          </aside>
 
-        <aside class="dsp-translation-prompt" data-translation-prompt hidden>
-          <button class="dsp-translation-dismiss" type="button" data-action="dismiss-translation-feedback" aria-label="Dismiss translation request">×</button>
-          <strong>Help improve this translation</strong>
-          <span>This translation is new. If anything sounds incorrect or unnatural, please tell us.</span>
-          <button class="dsp-btn" type="button" data-action="open-translation-feedback">Suggest a correction</button>
-        </aside>
-
-        <aside class="dsp-release-prompt" data-release-prompt hidden>
-          <button class="dsp-release-dismiss" type="button" data-action="dismiss-whats-new" aria-label="Dismiss release notes">×</button>
-          <strong data-release-prompt-title></strong>
-          <span>See the latest improvements.</span>
-          <button class="dsp-btn" type="button" data-action="show-whats-new">See what's new</button>
-        </aside>
-
-        <aside class="dsp-feedback-prompt" data-feedback-prompt hidden>
-          <button class="dsp-feedback-dismiss" type="button" data-action="dismiss-feedback" aria-label="Dismiss feedback request">×</button>
-          <strong>How is Danmaku working for you?</strong>
-          <span>Rate the extension or send feedback.</span>
-          <div class="dsp-feedback-actions">
-            <button class="dsp-btn" type="button" data-action="open-review">Rate extension</button>
-            <button class="dsp-btn" type="button" data-action="open-feedback">Send feedback</button>
-          </div>
-        </aside>
-
-        <details class="dsp-disclosure">
-          <summary>Appearance</summary>
-          <div class="dsp-disclosure-body">
-            <label class="dsp-field">
-              <span>Font</span>
-              <select data-setting="fontFamily" disabled>
+          <div class="dsp-section">
+            <div class="dsp-row">
+              ${caption('fontFamily', 'Font', 'Fonts are read from this device and never uploaded.')}
+              <select id="dsp-fontFamily" data-setting="fontFamily" aria-describedby="dsp-font-status" disabled>
                 <option value="system">Loading installed fonts…</option>
               </select>
-              <small class="dsp-hint dsp-field-hint" data-font-status>Reading fonts installed on this device…</small>
-            </label>
-            <div class="dsp-row dsp-row-vertical">
-              <div class="dsp-row-label"><span>Text size</span><em data-display="fontSize"></em></div>
+            </div>
+            <small class="dsp-hint" id="dsp-font-status" data-font-status>Reading fonts installed on this device…</small>
+            <label class="dsp-range">
+              <span>Text size</span>
               <input type="range" data-setting="fontSize" min="12" max="48" step="1" />
+              <em data-display="fontSize" aria-hidden="true"></em>
+            </label>
+            <div class="dsp-range">
+              ${caption('rows', 'Message rows', 'Each row carries one line of chat. If the guides turn red, make the chat area taller or use fewer rows.')}
+              <input type="range" id="dsp-rows" data-setting="rows" min="1" max="${DANMAKU_CONSTANTS.LIMITS.maxRows}" step="1" />
+              <em data-display="rows" aria-hidden="true"></em>
             </div>
-            <div class="dsp-row dsp-row-vertical">
-              <div class="dsp-row-label"><span>Message rows</span><em data-display="rows"></em></div>
-              <input type="range" data-setting="rows" min="1" max="${DANMAKU_CONSTANTS.LIMITS.maxRows}" step="1" />
-            </div>
-            <div class="dsp-row dsp-row-vertical">
-              <div class="dsp-row-label"><span>Opacity</span><em data-display="opacity"></em></div>
+            <label class="dsp-range">
+              <span>Opacity</span>
               <input type="range" data-setting="opacity" min="0.1" max="1" step="0.05" />
-            </div>
+              <em data-display="opacity" aria-hidden="true"></em>
+            </label>
           </div>
-        </details>
 
-        <details class="dsp-disclosure">
-          <summary>Placement</summary>
-          <div class="dsp-disclosure-body">
-            <div class="dsp-segmented" aria-label="Overlay placement presets">
+          <div class="dsp-row">
+            ${caption('placement', 'Placement', 'Hover over chat on the video. Drag the toolbar to move it or drag either edge to resize it.')}
+            <button type="button" class="dsp-position" id="dsp-placement" data-action="placement" aria-controls="dsp-placement-controls" aria-expanded="false">
+              <span class="dsp-position-icon" aria-hidden="true"></span>
+              <span data-region-summary></span>
+            </button>
+          </div>
+          <div id="dsp-placement-controls" hidden>
+            <div class="dsp-presets" role="group" aria-label="Overlay placement presets">
               <button class="dsp-btn dsp-btn-sm" type="button" data-action="region-preset" data-preset="top">Top</button>
               <button class="dsp-btn dsp-btn-sm" type="button" data-action="region-preset" data-preset="middle">Middle</button>
               <button class="dsp-btn dsp-btn-sm" type="button" data-action="region-preset" data-preset="bottom">Bottom</button>
               <button class="dsp-btn dsp-btn-sm" type="button" data-action="region-preset" data-preset="full">Full</button>
             </div>
-            <details class="dsp-disclosure dsp-inline-disclosure">
-              <summary>Fine-tune placement</summary>
-              <div class="dsp-disclosure-body">
-                <div class="dsp-row dsp-row-vertical">
-                  <div class="dsp-row-label"><span>Top edge</span><em data-display="regionTop"></em></div>
-                  <input type="range" data-setting="regionTop" min="0" max="100" step="1" />
-                </div>
-                <div class="dsp-row dsp-row-vertical">
-                  <div class="dsp-row-label"><span>Height</span><em data-display="regionHeight"></em></div>
-                  <input type="range" data-setting="regionHeight" min="5" max="100" step="1" />
-                </div>
-              </div>
-            </details>
-          </div>
-        </details>
-
-        <details class="dsp-disclosure">
-          <summary>Motion</summary>
-          <div class="dsp-disclosure-body">
-            <label class="dsp-field">
-              <span>Style</span>
-              <select data-setting="animationMode">
-                <option value="scroll">Scroll</option>
-                <option value="reverse">Reverse</option>
-                <option value="drift">Drift</option>
-                <option value="popFade">Pop &amp; fade</option>
-                <option value="slideUp">Slide up</option>
-              </select>
+            <label class="dsp-range">
+              <span>Top edge</span>
+              <input type="range" data-setting="regionTop" min="0" max="95" step="1" />
+              <em data-display="regionTop" aria-hidden="true"></em>
             </label>
-            <p class="dsp-anim-desc" data-anim-desc></p>
-            <label class="dsp-row" title="Adapts message rate and speed when chat gets busy">
-              <span>Adapt to busy chat</span>
-              <input type="checkbox" data-setting="dynamicMode" />
+            <label class="dsp-range">
+              <span>Height</span>
+              <input type="range" data-setting="regionHeight" min="5" max="100" step="1" />
+              <em data-display="regionHeight" aria-hidden="true"></em>
             </label>
           </div>
-        </details>
+          <label class="dsp-row">
+            <span>Fullscreen only</span>
+            <input type="checkbox" role="switch" data-setting="fullscreenOnly" />
+          </label>
+        </section>
 
-        <details class="dsp-disclosure">
-          <summary>Favorite chatters</summary>
-          <div class="dsp-disclosure-body">
-            <p class="dsp-hint dsp-hint-leading">Choose the people and roles you want to prioritize when chat gets busy.</p>
-            <label class="dsp-field">
-              <span>Usernames</span>
-              <input type="text" data-setting="highlightUsers" placeholder="friend1, friend2" />
-            </label>
-            <div class="dsp-field-label">Badge roles</div>
-            <div class="dsp-preset-row" data-badge-chips></div>
+        <section role="tabpanel" id="dsp-motion" aria-labelledby="dsp-tab-motion" hidden>
+          <div class="dsp-motion-preview" role="group" aria-label="Speed preview">
+            <div class="dsp-motion-track" aria-hidden="true"></div>
+            <button type="button" aria-label="Pause preview"></button>
           </div>
-        </details>
-
-        <details class="dsp-disclosure">
-          <summary>Message content</summary>
-          <div class="dsp-disclosure-body">
-            <label class="dsp-field">
-              <span>Usernames</span>
-              <select data-action="username-display" data-control="username-display">
-                <option value="all">Show for everyone</option>
-                <option value="favorites">Show for favorite chatters</option>
-                <option value="hidden">Hide usernames</option>
-              </select>
-            </label>
-            <div class="dsp-subheading">Username appearance</div>
-            <div class="dsp-field">
-              <span>Animated usernames</span>
-              <div class="dsp-segmented dsp-segmented-three" data-username-effect-styles aria-label="Animated usernames"></div>
-              <small class="dsp-hint" data-effect-style-desc></small>
+          <div class="dsp-section">
+            <div class="dsp-row">
+              ${caption('animationMode', 'Style')}
+              <select id="dsp-animationMode" data-setting="animationMode"></select>
             </div>
-            <div class="dsp-username-preview" aria-label="Username effect preview">
-              <span class="dsp-username-preview-label" data-username-preview-label>Preview</span>
-              <div class="dsp-username-preview-names" data-username-effect-preview></div>
+            <label class="dsp-range" data-motion-control="scroll">
+              <span>Travel time</span>
+              <input type="range" data-setting="duration" min="3" max="30" step="1" />
+              <em data-display="duration" aria-hidden="true"></em>
+            </label>
+            <label class="dsp-range" data-motion-control="stationary">
+              <span>On-screen time</span>
+              <input type="range" data-setting="popFadeLifetime" min="1" max="15" step="0.5" />
+              <em data-display="popFadeLifetime" aria-hidden="true"></em>
+            </label>
+            <div class="dsp-row">
+              ${caption('dynamicMode', 'Adapt to busy chat', 'When chat gets busy, new messages appear more often and spend less time on screen.')}
+              <input type="checkbox" role="switch" id="dsp-dynamicMode" data-setting="dynamicMode" />
             </div>
-            <div data-custom-effect-settings hidden>
-              <label class="dsp-field">
-                <span>Effect</span>
-                <select data-setting="usernameEffect" data-control="username-effect"></select>
-                <small class="dsp-hint" data-effect-desc></small>
+          </div>
+          <label class="dsp-row">
+            <span>Pause on hover</span>
+            <input type="checkbox" role="switch" data-setting="pauseOnHover" />
+          </label>
+          <div class="dsp-row">
+            ${caption('pauseOnVideoPause', 'Pause with VOD', 'Freeze the overlay when a VOD is paused')}
+            <input type="checkbox" role="switch" id="dsp-pauseOnVideoPause" data-setting="pauseOnVideoPause" />
+          </div>
+        </section>
+
+        <section role="tabpanel" id="dsp-chat" aria-labelledby="dsp-tab-chat" hidden>
+          <div data-chat-settings>
+            <div class="dsp-section">
+              <label class="dsp-row">
+                <span>Usernames</span>
+                <select data-action="username-display" data-control="username-display">
+                  <option value="all">Show for everyone</option>
+                  <option value="favorites">Show for favorite chatters</option>
+                  <option value="hidden">Hide usernames</option>
+                </select>
               </label>
-              <label class="dsp-field">
-                <span>Color pairing</span>
-                <select data-setting="usernameEffectPalette" data-control="username-effect-palette"></select>
-                <small class="dsp-hint" data-effect-palette-desc></small>
+              <button type="button" class="dsp-row dsp-forward" data-username-settings data-action="edit-usernames" aria-controls="dsp-username-editor">
+                <span>Animated usernames</span>
+                <small data-effect-summary></small>
+              </button>
+              <label class="dsp-row" data-badge-settings>
+                <span>Show badges</span>
+                <input type="checkbox" role="switch" data-setting="showBadges" />
               </label>
-            </div>
-            <label class="dsp-field" data-effect-scope-settings>
-              <span>Show effects for</span>
-              <select data-setting="usernameEffectScope" data-control="username-effect-scope">
-                <option value="favorites">Favorites only</option>
-                <option value="everyone">All chatters</option>
-              </select>
-              <small class="dsp-hint">All chatters automatically switches to favorites when chat gets busy.</small>
-            </label>
-            <details class="dsp-inline-disclosure" data-signature-mix-settings hidden>
-              <summary>
-                <span>Personalization options</span>
-                <small data-signature-mix-summary></small>
-              </summary>
-              <div class="dsp-disclosure-body">
-                <div class="dsp-field-label">Effects</div>
-                <div class="dsp-choice-list" data-signature-effect-pool></div>
-                <div class="dsp-field-label">Color pairing</div>
-                <div class="dsp-choice-list" data-signature-palette-pool></div>
-                <button class="dsp-btn dsp-btn-sm" type="button" data-action="reset-signature-mix">Restore defaults</button>
+              <div class="dsp-row">
+                ${caption('showReplyContext', 'Show reply context', 'Include the replied-to user and a short quote')}
+                <input id="dsp-showReplyContext" type="checkbox" role="switch" data-setting="showReplyContext" />
               </div>
-            </details>
-            <label class="dsp-row">
-              <span>Show badges</span>
-              <input type="checkbox" data-setting="showBadges" />
-            </label>
-            <label class="dsp-row" title="Include the replied-to user and a short quote">
-              <span>Show reply context</span>
-              <input type="checkbox" data-setting="showReplyContext" />
-            </label>
-            <label class="dsp-row">
-              <span>Pause on hover</span>
-              <input type="checkbox" data-setting="pauseOnHover" />
-            </label>
-            <label class="dsp-row" title="Freeze the overlay when a VOD is paused">
-              <span>Pause with VOD</span>
-              <input type="checkbox" data-setting="pauseOnVideoPause" />
-            </label>
-          </div>
-        </details>
+            </div>
 
-        <details class="dsp-disclosure">
-          <summary>Mentions</summary>
-          <div class="dsp-disclosure-body">
+            <div class="dsp-field-label">
+              ${caption('highlightUsers', 'Favorite chatters', 'Choose the people and roles you want to prioritize when chat gets busy.')}
+            </div>
+            <input type="text" id="dsp-highlightUsers" data-setting="highlightUsers" placeholder="friend1, friend2" />
+            <div class="dsp-badges" role="group" data-badge-chips aria-label="Badge roles"></div>
             <label class="dsp-field">
               <span>Highlight mentions of</span>
               <input type="text" data-setting="highlightUsername" placeholder="Your Twitch username" />
             </label>
           </div>
-        </details>
 
-        <details class="dsp-disclosure">
-          <summary>Advanced</summary>
-          <div class="dsp-disclosure-body">
-            <label class="dsp-field">
-              <span>Renderer</span>
-              <select data-setting="renderer">
-                <option value="dom">DOM</option>
-                <option value="auto">Auto (default)</option>
-                <option value="webgpu">WebGPU</option>
-              </select>
-            </label>
+          <div id="dsp-username-editor" hidden>
+            <div class="dsp-editor-heading">
+              <button class="dsp-back" type="button" data-action="back-to-chat" aria-label="Back to Chat"></button>
+              ${choiceHeading('usernameEffectStyle', 'Animated usernames')}
+            </div>
+            <div class="dsp-segmented" role="group" data-username-effect-styles aria-label="Animated usernames"></div>
+            <div class="dsp-username-preview" aria-label="Username effect preview">
+              <span class="dsp-preview-label" data-username-preview-label>Preview</span>
+              <div class="dsp-username-preview-names" data-username-effect-preview></div>
+            </div>
+            <div class="dsp-row" data-effect-scope-settings>
+              ${caption('usernameEffectScope', 'Show effects for')}
+              <select id="dsp-usernameEffectScope" data-setting="usernameEffectScope" data-control="username-effect-scope"></select>
+            </div>
+            <div data-custom-effect-settings hidden>
+              <div class="dsp-row">
+                ${caption('usernameEffect', 'Effect')}
+                <select id="dsp-usernameEffect" data-setting="usernameEffect" data-control="username-effect"></select>
+              </div>
+              <div class="dsp-row">
+                ${caption('usernameEffectPalette', 'Color pairing')}
+                <select id="dsp-usernameEffectPalette" data-setting="usernameEffectPalette" data-control="username-effect-palette"></select>
+              </div>
+            </div>
+            <div data-signature-mix-settings hidden>
+              <div class="dsp-mix">
+                <fieldset>
+                  <legend>${choiceHeading('signatureEffects', 'Effects')}</legend>
+                  <div data-signature-effect-pool></div>
+                </fieldset>
+                <fieldset>
+                  <legend>${choiceHeading('signaturePalettes', 'Color pairing')}</legend>
+                  <div data-signature-palette-pool></div>
+                </fieldset>
+              </div>
+              <button class="dsp-link" type="button" data-action="reset-signature-mix">Restore defaults</button>
+            </div>
+          </div>
+        </section>
+
+        <section role="tabpanel" id="dsp-more" aria-labelledby="dsp-tab-more" hidden>
+          <div class="dsp-section">
+            <div class="dsp-row">
+              ${caption('renderer', 'Renderer')}
+              <select id="dsp-renderer" data-setting="renderer"></select>
+            </div>
             <p class="dsp-hint" data-renderer-status role="status" aria-live="polite"></p>
-            <div class="dsp-row dsp-row-vertical" data-motion-control="scroll">
-              <div class="dsp-row-label"><span>Travel time</span><em data-display="duration"></em></div>
-              <input type="range" data-setting="duration" min="3" max="30" step="1" />
+            <div class="dsp-range">
+              ${caption('maxActiveMessages', 'Active messages', 'The most messages that can be visible at once. Lower this limit to reduce clutter.')}
+              <input type="range" id="dsp-maxActiveMessages" data-setting="maxActiveMessages" min="1" max="${DANMAKU_CONSTANTS.LIMITS.maxActiveMessages}" step="1" />
+              <em data-display="maxActiveMessages" aria-hidden="true"></em>
             </div>
-            <div class="dsp-row dsp-row-vertical" data-motion-control="stationary">
-              <div class="dsp-row-label"><span>On-screen time</span><em data-display="popFadeLifetime"></em></div>
-              <input type="range" data-setting="popFadeLifetime" min="1" max="15" step="0.5" />
+            <div class="dsp-range">
+              ${caption('maxMessagesPerSecond', 'Messages per second', 'How many new messages can appear each second. Busy chat can temporarily increase this rate.')}
+              <input type="range" id="dsp-maxMessagesPerSecond" data-setting="maxMessagesPerSecond" min="1" max="${DANMAKU_CONSTANTS.LIMITS.maxMessagesPerSecond}" step="1" />
+              <em data-display="maxMessagesPerSecond" aria-hidden="true"></em>
             </div>
-            <div class="dsp-row dsp-row-vertical">
-              <div class="dsp-row-label"><span>Active messages</span><em data-display="maxActiveMessages"></em></div>
-              <input type="range" data-setting="maxActiveMessages" min="1" max="${DANMAKU_CONSTANTS.LIMITS.maxActiveMessages}" step="1" />
-              <p class="dsp-hint">Rows may overlap in small regions; overlapping row guides turn red. DOM fallback supports 10 rows, 100 active messages and 20 messages per second.</p>
-            </div>
-            <div class="dsp-row dsp-row-vertical">
-              <div class="dsp-row-label"><span>Messages per second</span><em data-display="maxMessagesPerSecond"></em></div>
-              <input type="range" data-setting="maxMessagesPerSecond" min="1" max="${DANMAKU_CONSTANTS.LIMITS.maxMessagesPerSecond}" step="1" />
-            </div>
-            <div class="dsp-row dsp-row-vertical">
-              <div class="dsp-row-label"><span>Message length</span><em data-display="maxMessageLength"></em></div>
-              <input type="range" data-setting="maxMessageLength" min="20" max="500" step="10" />
+            <div class="dsp-range">
+              ${caption('maxMessageLength', 'Message length', 'Longer messages are shortened to this many characters.')}
+              <input type="range" id="dsp-maxMessageLength" data-setting="maxMessageLength" min="20" max="500" step="10" />
+              <em data-display="maxMessageLength" aria-hidden="true"></em>
             </div>
           </div>
-        </details>
 
-        <details class="dsp-disclosure" data-release-notes>
-          <summary>
-            <span>What's new</span>
-            <small class="dsp-summary-badge" data-release-badge hidden>New</small>
-          </summary>
-          <div class="dsp-disclosure-body">
-            <strong class="dsp-release-heading" data-release-heading></strong>
-            <ul class="dsp-release-list" data-release-list></ul>
-            <button class="dsp-btn dsp-release-link" type="button" data-action="open-changelog">View full changelog</button>
-          </div>
-        </details>
-
-        <details class="dsp-disclosure">
-          <summary>Help &amp; feedback</summary>
-          <div class="dsp-disclosure-body">
-            <aside class="dsp-translation-callout" data-translation-callout hidden>
-              <strong>Help improve this translation</strong>
-              <p>This translation is new. If anything sounds incorrect or unnatural, please tell us.</p>
-              <button class="dsp-btn" type="button" data-action="open-translation-feedback">Suggest a correction</button>
-            </aside>
-            <p class="dsp-hint dsp-hint-leading">Get help, report a problem, or share an honest rating.</p>
-            <div class="dsp-help-actions">
-              <button class="dsp-btn" type="button" data-action="open-review">Rate extension</button>
-              <button class="dsp-btn" type="button" data-action="open-feedback">Report a problem</button>
-              <button class="dsp-btn" type="button" data-action="open-guide">Usage guide</button>
-              <button class="dsp-btn" type="button" data-action="open-privacy">Privacy policy</button>
+          <details class="dsp-disclosure" data-release-notes>
+            <summary>
+              <span>What's new</span>
+              <small class="dsp-summary-badge" data-release-badge hidden>New</small>
+            </summary>
+            <div class="dsp-disclosure-body">
+              <strong class="dsp-release-heading" data-release-heading></strong>
+              <ul class="dsp-release-list" data-release-list></ul>
+              <button class="dsp-btn dsp-release-link" type="button" data-action="open-changelog">View full changelog</button>
             </div>
-          </div>
-        </details>
+          </details>
 
-        <details class="dsp-disclosure">
-          <summary>Test &amp; diagnostics</summary>
-          <div class="dsp-disclosure-body">
-            <p class="dsp-diag-status" data-diag-status>No messages dropped recently.</p>
-            <ul class="dsp-diag-list" data-diag-list></ul>
-            <div class="dsp-preview-row">
-              <button class="dsp-btn" type="button" data-action="mock-one">Send mock</button>
-              <button class="dsp-btn" type="button" data-action="mock-burst">Burst ×10</button>
-              <button class="dsp-btn" type="button" data-action="mock-spam">Stress test</button>
-              <button class="dsp-btn" type="button" data-action="mock-highlight">Test favorites</button>
-              <button class="dsp-btn" type="button" data-action="clear">Clear</button>
+          <details class="dsp-disclosure">
+            <summary>Help &amp; feedback</summary>
+            <div class="dsp-disclosure-body">
+              <aside class="dsp-translation-callout" data-translation-callout hidden>
+                <strong>Help improve this translation</strong>
+                <p>This translation is new. If anything sounds incorrect or unnatural, please tell us.</p>
+                <button class="dsp-btn" type="button" data-action="open-translation-feedback">Suggest a correction</button>
+              </aside>
+              <p class="dsp-hint">Get help, report a problem, or share an honest rating.</p>
+              <div class="dsp-help-actions">
+                <button class="dsp-btn" type="button" data-action="open-review">Rate extension</button>
+                <button class="dsp-btn" type="button" data-action="open-feedback">Report a problem</button>
+                <button class="dsp-btn" type="button" data-action="open-guide">Usage guide</button>
+                <button class="dsp-btn" type="button" data-action="open-privacy">Privacy policy</button>
+              </div>
             </div>
-            <label class="dsp-row">
-              <span>Continuous mock messages</span>
-              <input type="checkbox" data-action="auto-mock" />
-            </label>
-          </div>
-        </details>
+          </details>
 
-        <div class="dsp-footer">
-          <button class="dsp-btn" type="button" data-action="reset">Reset to defaults</button>
-          <span class="dsp-status" data-status></span>
-        </div>
+          <details class="dsp-disclosure">
+            <summary>Test &amp; diagnostics</summary>
+            <div class="dsp-disclosure-body">
+              <p class="dsp-diag-status" data-diag-status>No messages dropped recently.</p>
+              <ul class="dsp-diag-list" data-diag-list></ul>
+              <div class="dsp-preview-row">
+                <button class="dsp-btn" type="button" data-action="mock-one">Send mock</button>
+                <button class="dsp-btn" type="button" data-action="mock-burst">Burst ×10</button>
+                <button class="dsp-btn" type="button" data-action="mock-spam">Stress test</button>
+                <button class="dsp-btn" type="button" data-action="mock-highlight">Test favorites</button>
+                <button class="dsp-btn" type="button" data-action="clear">Clear</button>
+              </div>
+              <label class="dsp-row">
+                <span>Continuous mock messages</span>
+                <input type="checkbox" role="switch" data-action="auto-mock" />
+              </label>
+            </div>
+          </details>
+
+          <button class="dsp-btn dsp-reset" type="button" data-action="reset">Reset to defaults</button>
+        </section>
       </div>
     `;
   }
 
   attach() {
     document.body.appendChild(this.panel);
-    this.optionPreview = document.createElement('div');
-    this.optionPreview.id = 'danmaku-username-preview-popover';
-    this.optionPreview.hidden = true;
-    this.optionPreview.setAttribute('aria-hidden', 'true');
-    this.optionPreview.innerHTML = `
-      <span class="dsp-username-preview-label" data-username-preview-label>Preview</span>
-      <div class="dsp-username-preview-names" data-username-effect-preview></div>
-    `;
-    if (typeof DANMAKU_I18N !== 'undefined') DANMAKU_I18N.localizeTree(this.optionPreview);
-    document.body.appendChild(this.optionPreview);
+    this.help = new DanmakuTooltip();
+    for (const button of this.panel.querySelectorAll('.dsp-info')) {
+      const label = button.previousElementSibling.textContent;
+      button.setAttribute('aria-label', settingsMessage('settingsInfo', `About ${label}`, [label]));
+      this.help.bind(button, button.nextElementSibling);
+    }
   }
 
   buildReleaseNotes() {
@@ -584,13 +682,63 @@ class DanmakuSettingsPanel {
     prompt.hidden = true;
   }
 
+  showUsernameEditor(open, focus = true) {
+    this.help.hide();
+    this.editingUsernames = open;
+    this.panel.querySelector('[data-chat-settings]').hidden = open;
+    this.panel.querySelector('#dsp-username-editor').hidden = !open;
+    this.panel.querySelector('.dsp-body').scrollTop = 0;
+    if (open) this.resetUsernamePreview();
+    if (focus) {
+      const target = open ? '[data-action="back-to-chat"]' : '[data-username-settings]';
+      this.panel.querySelector(target).focus({ preventScroll: true });
+    }
+  }
+
+  selectTab(tab) {
+    this.help.hide();
+    this.busyHovered = false;
+    if (this.editingUsernames) this.showUsernameEditor(false, false);
+    for (const button of this.panel.querySelectorAll('[role="tab"]')) {
+      const selected = button === tab;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      this.panel.querySelector('#' + button.getAttribute('aria-controls')).hidden = !selected;
+    }
+    this.panel.querySelector('.dsp-body').scrollTop = 0;
+    tab.focus({ preventScroll: true });
+    if (tab.getAttribute('aria-controls') === 'dsp-motion') this.previewMotion();
+  }
+
   bindEvents() {
-    this.panel.querySelector('.dsp-close').addEventListener('click', () => this.close());
-    this.panel.querySelector('.dsp-body').addEventListener(
-      'scroll',
-      () => this.hideOptionPreview(),
-      { passive: true }
-    );
+    this.bindBusyPreview(this.panel.querySelector('#dsp-dynamicMode'));
+    this.panel.querySelector('.dsp-header .dsp-close').addEventListener('click', () => this.close());
+    const tabs = Array.from(this.panel.querySelectorAll('[role="tab"]'));
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => this.selectTab(tab));
+      tab.addEventListener('keydown', (event) => {
+        let next;
+        switch (event.key) {
+          case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+          case 'ArrowRight': next = (index + 1) % tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this.selectTab(tabs[next]);
+      });
+    });
+    this.panel.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      // Let the browser cancel an open picker without leaving its settings page.
+      if (event.target.tagName === 'OPTION') return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.editingUsernames) this.showUsernameEditor(false);
+      else this.close();
+    });
 
     this.panel.querySelectorAll('[data-setting]').forEach((input) => {
       const event = input.type === 'checkbox' || input.tagName === 'SELECT' ? 'change' : 'input';
@@ -603,9 +751,12 @@ class DanmakuSettingsPanel {
       el.addEventListener(event, (e) => this.onAction(action, e));
     });
 
-    const releaseNotes = this.panel.querySelector('[data-release-notes]');
-    releaseNotes?.addEventListener('toggle', () => {
-      if (releaseNotes.open) this.dismissReleaseNotesPrompt();
+    this.panel.querySelectorAll('details').forEach((details) => {
+      details.addEventListener('toggle', () => {
+        if (!details.open) return;
+        if (details.hasAttribute('data-release-notes')) this.dismissReleaseNotesPrompt();
+        details.scrollIntoView({ block: 'nearest' });
+      });
     });
 
     const handle = this.panel.querySelector('[data-drag-handle]');
@@ -626,6 +777,11 @@ class DanmakuSettingsPanel {
     this.panel.querySelectorAll('[data-setting]').forEach((input) => {
       const key = input.getAttribute('data-setting');
       const value = danmakuSettings.get(key);
+      if (key === 'regionTop' || key === 'regionHeight') {
+        const other = key === 'regionTop' ? 'regionHeight' : 'regionTop';
+        input.max = Math.round(100 - danmakuSettings.get(other));
+        input.disabled = Number(input.max) === Number(input.min);
+      }
       if (input.type === 'checkbox') {
         input.checked = !!value;
       } else if (input.type === 'text' && input === document.activeElement) {
@@ -633,7 +789,7 @@ class DanmakuSettingsPanel {
       } else {
         input.value = value;
       }
-      this.updateDisplay(key, value);
+      if (input.type === 'range') this.updateRange(input, key, value);
     });
     this.updateUsernameDisplayControl();
     this.updateTextEffectControl();
@@ -654,6 +810,7 @@ class DanmakuSettingsPanel {
   }
 
   onInput(e) {
+    this.help.hide();
     const input = e.target;
     const key = input.getAttribute('data-setting');
     let value;
@@ -661,17 +818,18 @@ class DanmakuSettingsPanel {
     else if (input.type === 'range' || input.type === 'number') value = parseFloat(input.value);
     else value = input.value;
     danmakuSettings.set(key, value);
-    this.updateDisplay(key, danmakuSettings.get(key));
   }
 
-  updateDisplay(key, value) {
+  updateRange(input, key, value) {
     const display = this.panel.querySelector(`[data-display="${key}"]`);
-    if (!display) return;
     if (key === 'opacity') display.textContent = `${Math.round(value * 100)}%`;
     else if (key === 'duration' || key === 'popFadeLifetime') display.textContent = `${value}s`;
     else if (key === 'fontSize') display.textContent = `${value}px`;
     else if (key === 'regionTop' || key === 'regionHeight') display.textContent = `${Math.round(value)}%`;
     else display.textContent = value;
+    const progress = (input.valueAsNumber - input.min) / Math.max(1, input.max - input.min);
+    input.style.setProperty('--dsp-progress', `${progress * 100}%`);
+    input.setAttribute('aria-valuetext', display.textContent);
   }
 
   updateRendererStatus() {
@@ -689,8 +847,6 @@ class DanmakuSettingsPanel {
   updateAnimationControls() {
     if (!this.panel) return;
     const mode = danmakuSettings.get('animationMode');
-    const desc = this.panel.querySelector('[data-anim-desc]');
-    if (desc) desc.textContent = settingsText(ANIM_DESCRIPTIONS[mode] || '');
     const stationary = (DANMAKU_CONSTANTS.STATIONARY_MODES || []).includes(mode);
     this.panel.querySelectorAll('[data-motion-control="scroll"]').forEach((el) => {
       el.hidden = stationary;
@@ -698,12 +854,18 @@ class DanmakuSettingsPanel {
     this.panel.querySelectorAll('[data-motion-control="stationary"]').forEach((el) => {
       el.hidden = !stationary;
     });
+    this.previewMotion(mode);
   }
 
   updateRegionPresetButtons() {
     if (!this.panel) return;
     const top = danmakuSettings.get('regionTop');
     const height = danmakuSettings.get('regionHeight');
+    const icon = this.panel.querySelector('.dsp-position-icon');
+    icon.style.setProperty('--dsp-region-top', `${top}%`);
+    icon.style.setProperty('--dsp-region-height', `${height}%`);
+    const summary = this.panel.querySelector('[data-region-summary]');
+    if (summary) summary.textContent = `${Math.round(top)}–${Math.min(100, Math.round(top + height))}%`;
     this.panel.querySelectorAll('[data-action="region-preset"]').forEach((btn) => {
       const preset = DANMAKU_CONSTANTS.REGION_PRESETS[btn.getAttribute('data-preset')];
       const active = !!preset && preset.regionTop === top && preset.regionHeight === height;
@@ -723,72 +885,51 @@ class DanmakuSettingsPanel {
 
   updateTextEffectControl() {
     if (!this.panel) return;
-    const styleDescription = this.panel.querySelector('[data-effect-style-desc]');
-    const control = this.panel.querySelector('[data-control="username-effect"]');
-    const description = this.panel.querySelector('[data-effect-desc]');
-    const paletteControl = this.panel.querySelector('[data-control="username-effect-palette"]');
-    const paletteDescription = this.panel.querySelector('[data-effect-palette-desc]');
-    if (!control) return;
     const usernamesHidden = !danmakuSettings.get('showUsernames');
-    const style = danmakuSettings.get('usernameEffectStyle');
-    const custom = style === 'custom';
-    this.panel.querySelectorAll('[data-action="username-effect-style"]').forEach((button) => {
-      const active = button.getAttribute('data-value') === style;
-      button.disabled = usernamesHidden;
-      button.classList.toggle('dsp-btn-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    control.disabled = usernamesHidden || !custom;
-    if (paletteControl) paletteControl.disabled = usernamesHidden || !custom;
-    const customSettings = this.panel.querySelector('[data-custom-effect-settings]');
-    if (customSettings) customSettings.hidden = usernamesHidden || !custom;
-    const signatureSettings = this.panel.querySelector('[data-signature-mix-settings]');
-    if (signatureSettings) signatureSettings.hidden = usernamesHidden || style !== 'signature';
-    if (usernamesHidden || style !== 'signature') this.hideOptionPreview();
-    const scopeControl = this.panel.querySelector('[data-control="username-effect-scope"]');
-    if (scopeControl) scopeControl.disabled = usernamesHidden || style === 'original';
-    const scopeSettings = this.panel.querySelector('[data-effect-scope-settings]');
-    if (scopeSettings) scopeSettings.hidden = usernamesHidden || style === 'original';
-    const selectedStyle = (DANMAKU_CONSTANTS.TEXT_EFFECT_STYLES || []).find(
-      (effectStyle) => effectStyle.key === style
-    );
-    if (styleDescription) styleDescription.textContent = settingsText(selectedStyle?.description || '');
-    const selected = (DANMAKU_CONSTANTS.TEXT_EFFECTS || []).find(
-      (effect) => effect.key === danmakuSettings.get('usernameEffect')
-    );
-    if (description) description.textContent = settingsText(selected?.description || '');
-    const selectedPalette = (DANMAKU_CONSTANTS.TEXT_EFFECT_PALETTES || []).find(
-      (palette) => palette.key === danmakuSettings.get('usernameEffectPalette')
-    );
-    if (paletteDescription) paletteDescription.textContent = settingsText(selectedPalette?.description || '');
-    this.updateSignatureMixControls();
-    this.renderUsernameEffectPreview();
-  }
-
-  renderUsernameEffectPreview(override = {}, root = this.panel) {
-    const container = root?.querySelector('[data-username-effect-preview]');
-    if (!container) return;
-    container.innerHTML = '';
-    const label = root.querySelector('[data-username-preview-label]');
-    if (label) {
-      label.textContent = override.effect
-        ? settingsMessage(
-            'effectPreview',
-            `${override.label || 'Effect'} effect`,
-            [override.label || settingsText('Effect')]
-          )
-        : override.palette
-          ? settingsMessage(
-              'palettePreview',
-              `${override.label || 'Color'} pairing`,
-              [override.label || settingsText('Color pairing')]
-            )
-          : settingsText('Preview');
+    this.panel.querySelector('[data-username-settings]').hidden = usernamesHidden;
+    this.panel.querySelector('[data-badge-settings]').hidden = usernamesHidden;
+    if (usernamesHidden) {
+      if (this.editingUsernames) {
+        this.showUsernameEditor(false, false);
+        this.panel.querySelector('[data-control="username-display"]').focus({ preventScroll: true });
+      }
+      return;
     }
     const style = danmakuSettings.get('usernameEffectStyle');
+    this.panel.querySelectorAll('[data-action="username-effect-style"]').forEach((button) => {
+      const active = button.getAttribute('data-value') === style;
+      button.classList.toggle('dsp-btn-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      if (active) this.panel.querySelector('[data-effect-summary]').textContent = button.textContent;
+    });
+    this.panel.querySelector('[data-custom-effect-settings]').hidden = style !== 'custom';
+    this.panel.querySelector('[data-signature-mix-settings]').hidden = style !== 'signature';
+    this.panel.querySelector('[data-effect-scope-settings]').hidden =
+      style === 'original' || danmakuSettings.get('showUsernamesFavoritesOnly');
+
+    this.updateSignatureMixControls();
+    if (this.editingUsernames) this.resetUsernamePreview();
+  }
+
+  renderUsernameEffectPreview(override = {}) {
+    const container = this.panel.querySelector('[data-username-effect-preview]');
+    if (!container) return;
+    container.innerHTML = '';
+    const label = this.panel.querySelector('[data-username-preview-label]');
+    if (label) {
+      if (override.effect) {
+        label.textContent = settingsMessage('effectPreview', `${override.label} effect`, [override.label]);
+      } else if (override.palette) {
+        label.textContent = settingsMessage('palettePreview', `${override.label} pairing`, [override.label]);
+      } else {
+        const preview = settingsText('Preview');
+        label.textContent = override.style ? `${preview} · ${override.label}` : preview;
+      }
+    }
+    const style = override.style || danmakuSettings.get('usernameEffectStyle');
     const examples = [
       { username: 'EmberFox', color: '#ff9f43' },
-      { username: 'RoseQuartz', color: '#ff7ad9' },
+      { username: 'Iris', color: '#ff7ad9' },
       { username: 'Moonbeam', color: '#4ca6ff' },
     ];
 
@@ -825,30 +966,6 @@ class DanmakuSettingsPanel {
     }
   }
 
-  showOptionPreview(override, anchor) {
-    if (!this.optionPreview || !anchor) return;
-    this.renderUsernameEffectPreview(override, this.optionPreview);
-    this.optionPreview.hidden = false;
-    const panelRect = this.panel.getBoundingClientRect();
-    const anchorRect = anchor.getBoundingClientRect();
-    const previewRect = this.optionPreview.getBoundingClientRect();
-    const margin = 10;
-    let left = panelRect.left - previewRect.width - 12;
-    if (left < margin) left = panelRect.right + 12;
-    left = Math.max(margin, Math.min(left, window.innerWidth - previewRect.width - margin));
-    const centeredTop = anchorRect.top + anchorRect.height / 2 - previewRect.height / 2;
-    const top = Math.max(
-      margin,
-      Math.min(centeredTop, window.innerHeight - previewRect.height - margin)
-    );
-    this.optionPreview.style.left = `${Math.round(left)}px`;
-    this.optionPreview.style.top = `${Math.round(top)}px`;
-  }
-
-  hideOptionPreview() {
-    if (this.optionPreview) this.optionPreview.hidden = true;
-  }
-
   updateSignatureMixControls() {
     if (!this.panel) return;
     const updatePool = (selector, setting, knownSetting) => {
@@ -860,26 +977,17 @@ class DanmakuSettingsPanel {
         const badge = checkbox.parentElement?.querySelector('.dsp-new-badge');
         if (badge) badge.hidden = known.has(value);
       });
-      return selected.size;
     };
-    const effectCount = updatePool(
+    updatePool(
       '[data-action="signature-effect-toggle"]',
       'signatureEffectPool',
       'signatureKnownEffects'
     );
-    const paletteCount = updatePool(
+    updatePool(
       '[data-action="signature-palette-toggle"]',
       'signaturePalettePool',
       'signatureKnownPalettes'
     );
-    const summary = this.panel.querySelector('[data-signature-mix-summary]');
-    if (summary) {
-      summary.textContent = settingsMessage(
-        'signatureSummary',
-        `${effectCount} effect${effectCount === 1 ? '' : 's'} · ${paletteCount} color pairing${paletteCount === 1 ? '' : 's'}`,
-        [String(effectCount), String(paletteCount)]
-      );
-    }
   }
 
   toggleSignaturePool(setting, knownSetting, value) {
@@ -905,6 +1013,19 @@ class DanmakuSettingsPanel {
 
   onAction(action, e) {
     switch (action) {
+      case 'placement': {
+        const controls = this.panel.querySelector('#dsp-placement-controls');
+        controls.hidden = !controls.hidden;
+        e.currentTarget.setAttribute('aria-expanded', String(!controls.hidden));
+        if (!controls.hidden) controls.scrollIntoView({ block: 'nearest' });
+        break;
+      }
+      case 'edit-usernames':
+        this.showUsernameEditor(true);
+        break;
+      case 'back-to-chat':
+        this.showUsernameEditor(false);
+        break;
       case 'mock-one':
         this.callbacks.onMockMessage?.();
         break;
@@ -948,10 +1069,7 @@ class DanmakuSettingsPanel {
       case 'region-preset': {
         const preset = e.currentTarget.getAttribute('data-preset');
         const values = DANMAKU_CONSTANTS.REGION_PRESETS[preset];
-        if (values) {
-          danmakuSettings.set('regionTop', values.regionTop);
-          danmakuSettings.set('regionHeight', values.regionHeight);
-        }
+        if (values) danmakuSettings.setMany(values);
         break;
       }
       case 'highlight-badge': {
@@ -1062,9 +1180,17 @@ class DanmakuSettingsPanel {
     }
   }
 
+  hidePrompt(selector) {
+    const prompt = this.panel?.querySelector(selector);
+    if (!prompt) return;
+    if (prompt.matches(':focus-within')) {
+      this.panel.querySelector('[role="tab"][aria-selected="true"]').focus({ preventScroll: true });
+    }
+    prompt.hidden = true;
+  }
+
   dismissTranslationFeedbackPrompt() {
-    const prompt = this.panel?.querySelector('[data-translation-prompt]');
-    if (prompt) prompt.hidden = true;
+    this.hidePrompt('[data-translation-prompt]');
     if (this.translationFeedbackLocale
         && typeof DANMAKU_TRANSLATION_FEEDBACK !== 'undefined') {
       DANMAKU_TRANSLATION_FEEDBACK.markSeen(this.translationFeedbackLocale).catch(() => {});
@@ -1072,9 +1198,8 @@ class DanmakuSettingsPanel {
   }
 
   dismissReleaseNotesPrompt() {
-    const prompt = this.panel?.querySelector('[data-release-prompt]');
+    this.hidePrompt('[data-release-prompt]');
     const badge = this.panel?.querySelector('[data-release-badge]');
-    if (prompt) prompt.hidden = true;
     if (badge) badge.hidden = true;
     if (typeof DANMAKU_RELEASE_NOTES !== 'undefined') {
       DANMAKU_RELEASE_NOTES.dismiss().catch(() => {});
@@ -1084,10 +1209,10 @@ class DanmakuSettingsPanel {
   showReleaseNotes() {
     const details = this.panel?.querySelector('[data-release-notes]');
     if (details) {
+      this.selectTab(this.panel.querySelector('#dsp-tab-more'));
       details.open = true;
-      details.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      details.querySelector('summary').focus();
     }
-    this.dismissReleaseNotesPrompt();
   }
 
   async updateFeedbackPrompt() {
@@ -1101,15 +1226,12 @@ class DanmakuSettingsPanel {
   }
 
   dismissFeedbackPrompt() {
-    const prompt = this.panel?.querySelector('[data-feedback-prompt]');
-    if (prompt) prompt.hidden = true;
+    this.hidePrompt('[data-feedback-prompt]');
     DANMAKU_ENGAGEMENT.dismissReviewPrompt().catch(() => {});
   }
 
   async reset() {
-    for (const [key, value] of Object.entries(DANMAKU_CONSTANTS.DEFAULTS)) {
-      danmakuSettings.set(key, value);
-    }
+    danmakuSettings.setMany(DANMAKU_CONSTANTS.DEFAULTS);
     await danmakuSettings.save();
     this.loadValues();
     this.flashStatus('Reset to defaults');
@@ -1118,6 +1240,8 @@ class DanmakuSettingsPanel {
   flashStatus(text) {
     const status = this.panel.querySelector('[data-status]');
     if (!status) return;
+    if (this._savedFlashTimer) clearTimeout(this._savedFlashTimer);
+    status.classList.toggle('dsp-notice', text !== 'Saved');
     status.textContent = settingsText(text);
     if (this._statusTimer) clearTimeout(this._statusTimer);
     this._statusTimer = setTimeout(() => {
@@ -1130,8 +1254,12 @@ class DanmakuSettingsPanel {
   }
 
   open() {
+    if (!this.opened) this.opener = document.activeElement;
+    this.handleFullscreenChange();
     this.panel.style.display = 'flex';
     this.opened = true;
+    this.previewMotion();
+    this.panel.querySelector('[role="tab"][aria-selected="true"]').focus({ preventScroll: true });
     this.updateTranslationFeedbackPrompt();
     this.updateReleaseNotesPrompt();
     this.updateFeedbackPrompt();
@@ -1142,9 +1270,14 @@ class DanmakuSettingsPanel {
   }
 
   close() {
-    this.hideOptionPreview();
+    this.endDrag();
+    this.busyHovered = false;
+    this.help.hide();
+    if (this.editingUsernames) this.showUsernameEditor(false, false);
     this.panel.style.display = 'none';
     this.opened = false;
+    this.opener?.focus({ preventScroll: true });
+    this.opener = null;
     if (this._statsPollId !== null) {
       clearInterval(this._statsPollId);
       this._statsPollId = null;
@@ -1219,13 +1352,15 @@ class DanmakuSettingsPanel {
 
   startDrag(e) {
     if (e.button !== 0) return;
-    if (e.target.closest('.dsp-close')) return;
+    if (e.target.closest('button, input')) return;
     const rect = this.panel.getBoundingClientRect();
     this.dragState = {
       startX: e.clientX,
       startY: e.clientY,
       origLeft: rect.left,
       origTop: rect.top,
+      width: rect.width,
+      height: rect.height,
     };
     this.panel.classList.add('dsp-dragging');
     e.preventDefault();
@@ -1235,14 +1370,12 @@ class DanmakuSettingsPanel {
     if (!this.dragState) return;
     const dx = e.clientX - this.dragState.startX;
     const dy = e.clientY - this.dragState.startY;
-    const maxLeft = window.innerWidth - 80;
-    const maxTop = window.innerHeight - 40;
+    const maxLeft = window.innerWidth - this.dragState.width;
+    const maxTop = window.innerHeight - this.dragState.height - 8;
     const left = Math.max(0, Math.min(maxLeft, this.dragState.origLeft + dx));
     const top = Math.max(0, Math.min(maxTop, this.dragState.origTop + dy));
-    this.panel.style.left = `${left}px`;
-    this.panel.style.top = `${top}px`;
-    this.panel.style.right = 'auto';
-    this.panel.style.bottom = 'auto';
+    this.panel.style.setProperty('--dsp-left', `${left}px`);
+    this.panel.style.setProperty('--dsp-top', `${top}px`);
   }
 
   endDrag() {
@@ -1255,11 +1388,13 @@ class DanmakuSettingsPanel {
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
     const target = fsEl || document.body;
     if (this.panel && this.panel.parentNode !== target) {
+      this.help?.hide();
       target.appendChild(this.panel);
     }
   }
 
   destroy() {
+    this.motionPreview?.destroy();
     window.removeEventListener('danmaku-renderer-status', this._boundRendererStatus);
     danmakuSettings.removeListener(this._settingsListener);
     document.removeEventListener('mousemove', this._boundOnMouseMove);
@@ -1272,6 +1407,7 @@ class DanmakuSettingsPanel {
       clearInterval(this._statsPollId);
       this._statsPollId = null;
     }
+    this.help?.hide();
     if (this.panel) this.panel.remove();
     this.panel = null;
   }
