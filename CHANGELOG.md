@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-21
+
+### Fixed
+- Fixed off-center labels on the settings tabs and buttons on Twitch.
+- Fixed the busy-chat badge staying hidden when Messages per second is set high. It now shows the speed boost when the rate cannot increase, and sustained fast chat counts as busy at any limit.
+
 ## [1.9.0] - 2026-12-14
 
 ### Added

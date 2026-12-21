@@ -51,6 +51,7 @@
   "settingsAdaptBusyChat": { "message": "Adapt to busy chat" },
   "settingsAdaptBusyChatTitle": { "message": "When chat gets busy, new messages appear more often and spend less time on screen." },
   "settingsRate": { "message": "Rate" },
+  "settingsSpeed": { "message": "Speed" },
   "settingsFavoriteChatters": { "message": "Favorite chatters" },
   "settingsFavoriteHint": { "message": "Choose the people and roles you want to prioritize when chat gets busy." },
   "settingsUsernames": { "message": "Usernames" },
@@ -226,7 +227,6 @@
   "settingsActiveMessages": { "message": "Active messages" },
   "settingsActiveHint": { "message": "The most messages that can be visible at once. Lower this limit to reduce clutter." },
   "settingsDensityHint": { "message": "Rows may overlap in small regions; overlapping row guides turn red. DOM fallback supports 10 rows, 100 active messages and 20 messages per second." },
-  "releaseNoteSettingsTabs": { "message": "Settings now have four tabs. Drag the toolbar on the video to move chat, or drag an edge to resize it." },
-  "releaseNoteUsernamePreview": { "message": "In Chat, open Animated usernames to preview styles and colors before choosing one." },
-  "releaseNoteMotionPreview": { "message": "In Motion, hover over Adapt to busy chat or focus the switch with Tab to preview the fastest speed." }
+  "releaseNoteCenteredLabels": { "message": "Settings tab and button labels are centered again on Twitch." },
+  "releaseNoteBusyBadge": { "message": "The busy chat badge now appears even with a high Messages per second limit. It shows how much faster messages move when the rate cannot increase." }
 }

@@ -64,7 +64,7 @@ Drag the toolbar on the video to move chat and the edges to resize it. For prese
 | Duration | Scroll-style modes traversal time (seconds) |
 | Lifetime | Stationary modes (pop & fade, slide up) on-screen duration |
 | Active messages (More) | Up to 300 with WebGPU or 100 with DOM. Defaults to 50. |
-| Messages per second | The base limit is up to 120 with WebGPU or 20 with DOM. During busy chat the limits are 120 and 30 respectively. The Rate badge shows the increase in this limit. How many messages fit also depends on available rows. |
+| Messages per second | The base limit is up to 120 with WebGPU or 20 with DOM. During busy chat the limits are 120 and 30 respectively. The badge on the video shows the increase in this limit (Rate), or how much faster messages move when the limit cannot increase (Speed). How many messages fit also depends on available rows. |
 | Max msg length | Truncate long messages |
 
 ## Privacy

@@ -292,10 +292,16 @@ class DanmakuRenderer {
     this._dynamicTag.style.top = `${regionTop}%`;
 
     const pressure = this._dynamicPressure();
-    const ratio = this._effectiveMaxMessagesPerSecond(pressure) / this._effectiveMaxMessagesPerSecond(0);
+    const rate = this._effectiveMaxMessagesPerSecond(pressure) / this._effectiveMaxMessagesPerSecond(0);
+    const stationary = DANMAKU_CONSTANTS.STATIONARY_MODES.includes(danmakuSettings.get('animationMode'));
+    const time = danmakuSettings.get(stationary ? 'popFadeLifetime' : 'duration');
+    const speed = time / DANMAKU_CONSTANTS.messageTime(time, stationary, pressure);
+    // At the rate ceiling chat still speeds up, so report that instead.
+    const rateRises = rate >= 1.05;
+    const ratio = rateRises ? rate : speed;
     if (pressure >= DYNAMIC_SHOW_THRESHOLD && ratio >= 1.05) {
-      this._rateLabel ??= typeof DANMAKU_I18N === 'undefined' ? 'Rate' : DANMAKU_I18N.text('Rate');
-      const text = `${this._rateLabel} ${ratio.toFixed(1)}×`;
+      const label = rateRises ? 'Rate' : 'Speed';
+      const text = `${typeof DANMAKU_I18N === 'undefined' ? label : DANMAKU_I18N.text(label)} ${ratio.toFixed(1)}×`;
       if (this._dynamicTag.textContent !== text) this._dynamicTag.textContent = text;
       this._dynamicTag.classList.add('danmaku-dynamic-tag-active');
     } else {
@@ -338,7 +344,8 @@ class DanmakuRenderer {
       Math.min(1, (ratio - DYNAMIC_RATIO_FLOOR) / (DYNAMIC_RATIO_CEIL - DYNAMIC_RATIO_FLOOR))
     );
 
-    const baseRate = this._effectiveMaxMessagesPerSecond(0);
+    // WebGPU allows limits far above what reads as busy chat, so cap the reference rate.
+    const baseRate = Math.min(DANMAKU_CONSTANTS.DENSITY.dom.rate, this._effectiveMaxMessagesPerSecond(0));
     const load = recentRate / baseRate;
     const loadPressure = Math.max(
       0,

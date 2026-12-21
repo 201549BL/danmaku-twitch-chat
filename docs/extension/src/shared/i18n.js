@@ -26,6 +26,7 @@ const DANMAKU_I18N_SOURCE_KEYS = new Map(Object.entries({
   'Adapt to busy chat': 'settingsAdaptBusyChat',
   'When chat gets busy, new messages appear more often and spend less time on screen.': 'settingsAdaptBusyChatTitle',
   'Rate': 'settingsRate',
+  'Speed': 'settingsSpeed',
   'Advanced': 'settingsAdvanced',
   'All chatters': 'settingsAllChatters',
   'All chatters automatically switches to favorites when chat gets busy.': 'settingsBusyEffectsHint',

@@ -51,6 +51,7 @@
   "settingsAdaptBusyChat": { "message": "适应繁忙聊天" },
   "settingsAdaptBusyChatTitle": { "message": "聊天繁忙时，新消息出现得更频繁，停留时间更短。" },
   "settingsRate": { "message": "速率" },
+  "settingsSpeed": { "message": "速度" },
   "settingsFavoriteChatters": { "message": "关注的聊天用户" },
   "settingsFavoriteHint": { "message": "选择聊天繁忙时要优先显示的用户和角色。" },
   "settingsUsernames": { "message": "用户名" },
@@ -226,7 +227,6 @@
   "settingsActiveMessages": { "message": "屏幕消息数量" },
   "settingsActiveHint": { "message": "同时显示的消息数量上限。调低上限可让画面更清爽。" },
   "settingsDensityHint": { "message": "区域较小时，消息行可以重叠，重叠行的辅助线会变红。切换到 DOM 后，最多支持 10 行、100 条屏幕消息和每秒 20 条消息。" },
-  "releaseNoteSettingsTabs": { "message": "设置现已分为四个选项卡。拖动视频上的工具栏可移动弹幕区域，拖动边缘可调整大小。" },
-  "releaseNoteUsernamePreview": { "message": "在“聊天”中打开“用户名动画”，即可在选择前预览样式和颜色。" },
-  "releaseNoteMotionPreview": { "message": "在“动画”中，将鼠标悬停在“适应繁忙聊天”上，或按 Tab 键将焦点移到该开关，即可预览最快速度。" }
+  "releaseNoteCenteredLabels": { "message": "设置选项卡和按钮的文字在 Twitch 上已恢复居中显示。" },
+  "releaseNoteBusyBadge": { "message": "即使每秒消息数上限设置得很高，聊天繁忙时也会显示提示标记。当速率无法再提高时，标记会显示弹幕移动加快的倍数。" }
 }

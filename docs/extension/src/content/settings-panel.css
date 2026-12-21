@@ -44,6 +44,9 @@
   font: inherit;
 }
 
+/* Twitch makes buttons inherit text-align, which would left-align tab labels. */
+#danmaku-settings-panel button { text-align: center; }
+
 #danmaku-settings-panel :is(button, select, summary, input:not([type="text"])) { cursor: pointer; }
 #danmaku-settings-panel :disabled { cursor: not-allowed; opacity: 0.5; }
 #danmaku-settings-panel :focus-visible {

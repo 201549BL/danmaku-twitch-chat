@@ -2,16 +2,12 @@ const DANMAKU_RELEASE_NOTES = {
   STORAGE_KEY: 'danmakuReleaseNotes',
   ITEMS: [
     {
-      key: 'releaseNoteSettingsTabs',
-      fallback: 'Settings now have four tabs. Drag the toolbar on the video to move chat, or drag an edge to resize it.',
+      key: 'releaseNoteCenteredLabels',
+      fallback: 'Settings tab and button labels are centered again on Twitch.',
     },
     {
-      key: 'releaseNoteUsernamePreview',
-      fallback: 'In Chat, open Animated usernames to preview styles and colors before choosing one.',
-    },
-    {
-      key: 'releaseNoteMotionPreview',
-      fallback: 'In Motion, hover over Adapt to busy chat or focus the switch with Tab to preview the fastest speed.',
+      key: 'releaseNoteBusyBadge',
+      fallback: 'The busy chat badge now appears even with a high Messages per second limit. It shows how much faster messages move when the rate cannot increase.',
     },
   ],
 

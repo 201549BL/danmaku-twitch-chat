@@ -51,6 +51,7 @@
   "settingsAdaptBusyChat": { "message": "混雑チャットに適応" },
   "settingsAdaptBusyChatTitle": { "message": "チャットが混雑すると、新着メッセージの表示頻度が上がり、表示時間が短くなります。" },
   "settingsRate": { "message": "表示頻度" },
+  "settingsSpeed": { "message": "速度" },
   "settingsFavoriteChatters": { "message": "お気に入りのチャット参加者" },
   "settingsFavoriteHint": { "message": "チャット混雑時に優先するユーザーや役割を選びます。" },
   "settingsUsernames": { "message": "ユーザー名" },
@@ -226,7 +227,6 @@
   "settingsActiveMessages": { "message": "表示中のメッセージ数" },
   "settingsActiveHint": { "message": "同時に表示できるメッセージの上限です。画面をすっきりさせるには、この数を減らしてください。" },
   "settingsDensityHint": { "message": "狭い範囲では行が重なり、重なる行のガイドは赤く表示されます。DOM への切り替え時は最大 10 行、100 メッセージ、毎秒 20 メッセージに制限されます。" },
-  "releaseNoteSettingsTabs": { "message": "設定を4つのタブに整理しました。動画上のツールバーをドラッグするとチャットを移動でき、表示領域の端をドラッグするとサイズを変更できます。" },
-  "releaseNoteUsernamePreview": { "message": "「チャット」で「ユーザー名アニメーション」を開くと、スタイルや色を選ぶ前にプレビューできます。" },
-  "releaseNoteMotionPreview": { "message": "「動き」で「混雑チャットに適応」にカーソルを合わせるか、Tab キーでスイッチにフォーカスすると、最高速度をプレビューできます。" }
+  "releaseNoteCenteredLabels": { "message": "Twitch上で、設定のタブとボタンの文字が中央に表示されるようになりました。" },
+  "releaseNoteBusyBadge": { "message": "毎秒メッセージ数の上限を高く設定していても、混雑時のバッジが表示されるようになりました。頻度を上げられないときは、メッセージの速度の上昇を表示します。" }
 }

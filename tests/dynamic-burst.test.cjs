@@ -89,7 +89,7 @@ test('disabling dynamic mode immediately ignores residual pressure', () => {
   assert.equal(renderer._effectiveStationaryLifetime(), 4);
 });
 
-test('dynamic tag shows the boost over the effective renderer rate only with headroom', () => {
+test('dynamic tag shows the rate boost, or the speed boost when the rate is at its ceiling', () => {
   const renderer = loadRenderer({ maxMessagesPerSecond: 120 });
   const classes = new Set();
   renderer._dynamicTag = {
@@ -105,7 +105,19 @@ test('dynamic tag shows the boost over the effective renderer rate only with hea
   renderer._presentation = { state: 'gpu' };
   renderer._updateDynamicTag();
   assert.equal(renderer._effectiveMaxMessagesPerSecond(), 120);
+  assert.equal(renderer._dynamicTag.textContent, 'Speed 2.2×');
+  assert.ok(classes.has('danmaku-dynamic-tag-active'));
+
+  renderer._smoothedPressure = 0;
+  renderer._updateDynamicTag();
   assert.ok(!classes.has('danmaku-dynamic-tag-active'));
+});
+
+test('sustained fast chat counts as busy at WebGPU-sized limits', () => {
+  const renderer = loadRenderer({ maxMessagesPerSecond: 120 });
+  renderer._presentation = { state: 'gpu' };
+  assert.ok(renderer._calculateDynamicTarget(30, 30) >= 0.2);
+  assert.equal(renderer._calculateDynamicTarget(10, 10), 0);
 });
 
 test('a temporarily full lane leaves the message queued', () => {

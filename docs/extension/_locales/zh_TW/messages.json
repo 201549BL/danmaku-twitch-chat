@@ -51,6 +51,7 @@
   "settingsAdaptBusyChat": { "message": "適應繁忙聊天" },
   "settingsAdaptBusyChatTitle": { "message": "聊天繁忙時，新訊息出現得更頻繁，停留時間更短。" },
   "settingsRate": { "message": "速率" },
+  "settingsSpeed": { "message": "速度" },
   "settingsFavoriteChatters": { "message": "關注的聊天使用者" },
   "settingsFavoriteHint": { "message": "選擇聊天繁忙時要優先顯示的使用者和角色。" },
   "settingsUsernames": { "message": "使用者名稱" },
@@ -226,7 +227,6 @@
   "settingsActiveMessages": { "message": "畫面訊息數量" },
   "settingsActiveHint": { "message": "同時顯示的訊息數量上限。調低上限可讓畫面更清爽。" },
   "settingsDensityHint": { "message": "區域較小時，訊息列可以重疊，重疊列的輔助線會變紅。切換至 DOM 後，最多支援 10 列、100 則畫面訊息及每秒 20 則訊息。" },
-  "releaseNoteSettingsTabs": { "message": "設定現已分為四個分頁。拖曳影片上的工具列可移動彈幕區域，拖曳邊緣可調整大小。" },
-  "releaseNoteUsernamePreview": { "message": "在「聊天」中開啟「使用者名稱動畫」，即可在選擇前預覽樣式和顏色。" },
-  "releaseNoteMotionPreview": { "message": "在「動畫」中，將滑鼠游標移到「適應繁忙聊天」上，或按 Tab 鍵將焦點移到該開關，即可預覽最快速度。" }
+  "releaseNoteCenteredLabels": { "message": "設定分頁和按鈕的文字在 Twitch 上已恢復置中顯示。" },
+  "releaseNoteBusyBadge": { "message": "即使每秒訊息數上限設定得很高，聊天繁忙時也會顯示提示標記。當速率無法再提高時，標記會顯示彈幕移動加快的倍數。" }
 }
