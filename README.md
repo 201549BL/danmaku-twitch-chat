@@ -36,32 +36,35 @@ A Chrome extension that displays Twitch chat as scrolling overlays on the video 
 
 ## Settings
 
-Settings auto-save. Appearance changes apply as new messages appear.
+Settings auto-save. Appearance changes apply as new messages appear. Use **Overlay** for text and placement, **Motion** for timing and pause behavior, **Chat** for usernames and favorites, and **More** for limits, diagnostics, help, and reset.
+
+Drag the toolbar on the video to move chat and the edges to resize it. For presets and exact percentages, expand **Placement**. Hover over, focus, or tap an info icon or the dropped-message count for an explanation. Use the arrow keys to switch between focused tabs. Escape dismisses help, returns from the username editor, or closes settings.
 
 | Setting | Description |
 |---|---|
 | Enable overlay | Master on/off |
 | Fullscreen only | Hide overlay outside fullscreen |
-| Renderer (Advanced) | Auto tries WebGPU with DOM fallback; DOM and WebGPU can also be selected manually. Auto is the default for new installs. |
+| Renderer (More) | Auto tries WebGPU with DOM fallback. DOM and WebGPU can also be selected manually. Auto is the default for new installs. |
 | Usernames | Show names for everyone, favorite chatters only, or nobody |
-| Animated usernames | Turn effects off, give each chatter a consistent Personalized look, or use one Fixed treatment. Personalization options can be narrowed to preferred effects and color pairings. |
-| Fixed effect and color pairing | Choose Flow, Ember, or Glitch with same-hue, nearby-hue, or opposite-hue colors |
+| Animated usernames | Open **Chat → Animated usernames**. Hover over or focus a style, effect, or color pairing to try it on the sample names. On touch screens, tap the info icon beside a heading to compare choices. |
+| Fixed effect and color pairing | Open a menu to see each option's description. Hover or use the arrow keys to preview it. Press Escape to cancel. Browsers with system menus show the descriptions behind an info icon instead. |
 | Show effects for | Apply effects to favorites or all chatters. DOM reduces effects to favorites during busy chat; WebGPU preserves the selected scope. |
 | Favorite chatters | Prioritize listed usernames and selected badge roles when chat gets busy |
 | Show badges | Display subscriber, moderator, etc. badges |
 | Pause on hover | Freeze animations when hovering the chat region |
-| Dynamic mode | Auto-boost rate and speed when chat activity spikes |
+| Adapt to busy chat | Turn this on in **Motion** to show more messages and shorten their time on screen automatically when chat gets busy. |
 | Highlight @mentions | Your Twitch username; messages mentioning you are highlighted |
 | Font | Choose any font installed on your device; font names remain local |
 | Font size | Reference pixel size at a 720p player; scales with the player |
 | Rows | Number of message lanes, up to 48 with WebGPU or 10 with DOM. Rows may overlap; overlapping guides turn red. |
 | Region top / height | Where the chat band sits on the player, as % |
 | Opacity | Message transparency |
-| Animation mode | Scroll / Reverse / Drift / Pop & fade / Slide up |
+| Motion preview | Hover over **Adapt to busy chat** or focus its switch with the keyboard to preview peak speed, even when adaptation is off. Move away or tab out to return to normal speed. The play/pause button controls only the preview. |
+| Animation mode | Scroll / Reverse / Drift / Pop & fade / Slide up. In supported menus, hover or use the arrow keys to try a style before choosing it. |
 | Duration | Scroll-style modes traversal time (seconds) |
 | Lifetime | Stationary modes (pop & fade, slide up) on-screen duration |
-| Active messages (Advanced) | Up to 300 with WebGPU or 100 with DOM. Defaults to 50. |
-| Max msgs / sec | Admission limit up to 120 with WebGPU or 20 with DOM. Dynamic mode can boost DOM to 30. Actual throughput also depends on available lanes and message preparation. |
+| Active messages (More) | Up to 300 with WebGPU or 100 with DOM. Defaults to 50. |
+| Messages per second | The base limit is up to 120 with WebGPU or 20 with DOM. During busy chat the limits are 120 and 30 respectively. The badge on the video shows the increase in this limit (Rate), or how much faster messages move when the limit cannot increase (Speed). How many messages fit also depends on available rows. |
 | Max msg length | Truncate long messages |
 
 ## Privacy
@@ -97,7 +100,9 @@ danmaku-twitch-chat/
 │   │   ├── gpu-media.js
 │   │   ├── overlay.js
 │   │   ├── region-editor.js
+│   │   ├── tooltip.js
 │   │   ├── mock-chat.js
+│   │   ├── motion-preview.js
 │   │   ├── settings-panel.js
 │   │   ├── player-toggle.js
 │   │   ├── overlay.css

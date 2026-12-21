@@ -52,8 +52,11 @@ class DanmakuPlayerToggle {
       this.button.className = 'danmaku-player-toggle';
       this.button.setAttribute('aria-label', 'Toggle Danmaku Chat Overlay');
       this.button.innerHTML = `
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <path d="M3 5h18v2H3V5zm0 6h12v2H3v-2zm0 6h18v2H3v-2z"/>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="5" r="1.6"/>
+          <circle cx="8" cy="12" r="1.6"/>
+          <circle cx="3" cy="19" r="1.6"/>
+          <path d="M9 5h12M13 12h7M8 19h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
         <span class="danmaku-player-toggle-tooltip">
           <span data-tooltip-title>Danmaku: ON</span>
@@ -87,6 +90,7 @@ class DanmakuPlayerToggle {
   updateState() {
     if (!this.button) return;
     const enabled = danmakuSettings.get('enabled');
+    this.button.setAttribute('aria-pressed', String(enabled));
     this.button.classList.toggle('danmaku-player-toggle--off', !enabled);
     const titleEl = this.button.querySelector('[data-tooltip-title]');
     if (titleEl) {

@@ -11,10 +11,6 @@ const DYNAMIC_LOAD_FLOOR = 0.75;
 const DYNAMIC_LOAD_CEIL = 2.5;
 const DYNAMIC_QUEUE_FULL_PRESSURE = 12;
 const DYNAMIC_RATE_MULTIPLIER_MAX = 4;
-const DYNAMIC_DURATION_REDUCTION_MAX = 0.55;
-const DYNAMIC_LIFETIME_REDUCTION_MAX = 0.45;
-const DYNAMIC_MIN_DURATION = 2.5;
-const DYNAMIC_MIN_LIFETIME = 1.5;
 const MESSAGE_QUEUE_MAX = 20;
 const MESSAGE_QUEUE_DYNAMIC_MAX = 40;
 
@@ -75,11 +71,15 @@ class DanmakuRenderer {
     this._dynamicTickId = setInterval(() => this._tickDynamic(), 500);
   }
 
-  _effectiveMaxMessagesPerSecond() {
+  _dynamicPressure() {
+    return danmakuSettings.get('dynamicMode') ? this._smoothedPressure : 0;
+  }
+
+  _effectiveMaxMessagesPerSecond(pressure = this._dynamicPressure()) {
     const policy = this.densityPolicy();
     const base = Math.min(policy.rate, danmakuSettings.get('maxMessagesPerSecond'));
-    const boost = 1 + (DYNAMIC_RATE_MULTIPLIER_MAX - 1) * this._smoothedPressure;
-    return Math.min(policy.burstRate, base * Math.max(1, boost));
+    const boost = 1 + (DYNAMIC_RATE_MULTIPLIER_MAX - 1) * pressure;
+    return Math.min(policy.burstRate, base * boost);
   }
 
   densityPolicy() {
@@ -98,17 +98,11 @@ class DanmakuRenderer {
   }
 
   _effectiveDuration() {
-    const base = danmakuSettings.get('duration');
-    const p = this._smoothedPressure;
-    if (p <= 0) return base;
-    return Math.max(DYNAMIC_MIN_DURATION, base * (1 - DYNAMIC_DURATION_REDUCTION_MAX * p));
+    return DANMAKU_CONSTANTS.messageTime(danmakuSettings.get('duration'), false, this._dynamicPressure());
   }
 
   _effectiveStationaryLifetime() {
-    const base = danmakuSettings.get('popFadeLifetime');
-    const p = this._smoothedPressure;
-    if (p <= 0) return base;
-    return Math.max(DYNAMIC_MIN_LIFETIME, base * (1 - DYNAMIC_LIFETIME_REDUCTION_MAX * p));
+    return DANMAKU_CONSTANTS.messageTime(danmakuSettings.get('popFadeLifetime'), true, this._dynamicPressure());
   }
 
   updateLanes() {
@@ -297,11 +291,18 @@ class DanmakuRenderer {
     const regionTop = danmakuSettings.get('regionTop');
     this._dynamicTag.style.top = `${regionTop}%`;
 
-    const visible = this._smoothedPressure >= DYNAMIC_SHOW_THRESHOLD;
-    if (visible) {
-      const base = Math.max(1, danmakuSettings.get('maxMessagesPerSecond'));
-      const ratio = this._effectiveMaxMessagesPerSecond() / base;
-      this._dynamicTag.textContent = `×${ratio.toFixed(1)}`;
+    const pressure = this._dynamicPressure();
+    const rate = this._effectiveMaxMessagesPerSecond(pressure) / this._effectiveMaxMessagesPerSecond(0);
+    const stationary = DANMAKU_CONSTANTS.STATIONARY_MODES.includes(danmakuSettings.get('animationMode'));
+    const time = danmakuSettings.get(stationary ? 'popFadeLifetime' : 'duration');
+    const speed = time / DANMAKU_CONSTANTS.messageTime(time, stationary, pressure);
+    // At the rate ceiling chat still speeds up, so report that instead.
+    const rateRises = rate >= 1.05;
+    const ratio = rateRises ? rate : speed;
+    if (pressure >= DYNAMIC_SHOW_THRESHOLD && ratio >= 1.05) {
+      const label = rateRises ? 'Rate' : 'Speed';
+      const text = `${typeof DANMAKU_I18N === 'undefined' ? label : DANMAKU_I18N.text(label)} ${ratio.toFixed(1)}×`;
+      if (this._dynamicTag.textContent !== text) this._dynamicTag.textContent = text;
       this._dynamicTag.classList.add('danmaku-dynamic-tag-active');
     } else {
       this._dynamicTag.classList.remove('danmaku-dynamic-tag-active');
@@ -343,7 +344,8 @@ class DanmakuRenderer {
       Math.min(1, (ratio - DYNAMIC_RATIO_FLOOR) / (DYNAMIC_RATIO_CEIL - DYNAMIC_RATIO_FLOOR))
     );
 
-    const baseRate = Math.max(1, danmakuSettings.get('maxMessagesPerSecond'));
+    // WebGPU allows limits far above what reads as busy chat, so cap the reference rate.
+    const baseRate = Math.min(DANMAKU_CONSTANTS.DENSITY.dom.rate, this._effectiveMaxMessagesPerSecond(0));
     const load = recentRate / baseRate;
     const loadPressure = Math.max(
       0,
@@ -414,14 +416,12 @@ class DanmakuRenderer {
       const offset = xLeft + msgWidth / 2 - containerWidth / 2;
       element?.style.setProperty('--xoffset', `${offset}px`);
 
-      const lifetime = this._effectiveStationaryLifetime() * 1000;
-      const endTime = Date.now() + lifetime;
+      const endTime = Date.now() + durationMs;
       lane.occupants.push({ leftPx: xLeft, rightPx: xLeft + msgWidth, endTime });
       lane.lastMessageEndTime = endTime;
     } else {
       element?.style.setProperty('--scroll-distance', `${containerWidth + msgWidth}px`);
-      const duration = this._effectiveDuration() * 1000;
-      lane.lastMessageEndTime = Date.now() + (duration * msgWidth) / (containerWidth + msgWidth);
+      lane.lastMessageEndTime = Date.now() + (durationMs * msgWidth) / (containerWidth + msgWidth);
     }
 
     this.activeMessages.push({
@@ -731,6 +731,7 @@ class DanmakuRenderer {
   }
 
   onSettingsChange() {
+    if (!danmakuSettings.get('dynamicMode')) this._smoothedPressure = 0;
     this._presentation?.select(danmakuSettings.get('renderer'));
     this._presentation?.invalidateQueued();
     this.updateLanes();

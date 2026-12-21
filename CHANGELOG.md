@@ -7,8 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-21
+
+### Fixed
+- Fixed off-center labels on the settings tabs and buttons on Twitch.
+- Fixed the busy-chat badge staying hidden when Messages per second is set high. It now shows the speed boost when the rate cannot increase, and sustained fast chat counts as busy at any limit.
+
+## [1.9.0] - 2026-12-14
+
 ### Added
 - Linked the extension website from the extensions page and the toolbar icon menu.
+- Added help icons for settings and an explanation on the dropped-message counter.
+- Added live previews for username styles, effects, and colors on hover or keyboard focus.
+- Added descriptions inside settings dropdowns so you can compare options before selecting one.
+- Added a live motion preview. Hover over or focus the Adapt to busy chat switch to try its fastest pace.
+
+### Changed
+- Organized settings into four tabs and tucked placement presets and sliders into a single row.
+- Gave animated usernames a dedicated view with a live preview and only the options for the chosen style.
+- Refreshed the player controls and row guides. The draggable toolbar now sits outside the chat rows when space allows.
+- The Rate badge now measures the boost against the active renderer's base limit and hides when the limit cannot increase.
 
 ## [1.8.3] - 2026-11-30
 

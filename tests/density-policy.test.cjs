@@ -40,6 +40,20 @@ test('persisted and live density counts normalize finite integers at all setting
   assert.equal(h.settings.get('maxActiveMessages'), 50);
   assert.equal(h.settings.get('maxMessagesPerSecond'), 1);
 });
+test('the busy chat toggle ignores a saved slider value and preserves messages in flight', async () => {
+  const h = harness({dynamicMode: true, duration: 10, dynamicRateBoost: 6});
+  await h.settings.load();
+  assert.equal(h.settings.get('dynamicRateBoost'), undefined);
+  h.renderer._smoothedPressure = 1;
+  assert.equal(h.renderer._effectiveMaxMessagesPerSecond(), 20);
+  assert.ok(h.renderer.renderMessage({text: 'first'}));
+  h.settings.set('dynamicMode', false);
+  assert.ok(h.renderer.renderMessage({text: 'second'}));
+  assert.equal(h.renderer._effectiveMaxMessagesPerSecond(), 5);
+  assert.equal(h.renderer.activeMessages[0].durationMs, 4500);
+  assert.equal(h.renderer.activeMessages[1].durationMs, 10000);
+});
+
 test('density follows actual GPU ownership and preserves requested rows inside bounded regions', () => {
   const h = harness({renderer: 'webgpu', rows: 48, regionHeight: 100, fontSize: 12});
   assert.equal(h.renderer.lanes.length, 10);
@@ -82,22 +96,63 @@ test('requested rows overlap in cramped regions and clear warnings when space in
   h.renderer.updateLanes();
   assert.equal(h.renderer.laneGeometry().overlapping, false);
 });
-test('row guides preserve backend row counts and show red warnings only for overlapping rows', () => {
-  const h = harness({rows: 10, regionHeight: 5});
+function createRegionEditor(h) {
   const element = () => ({className: '', style: {}, children: [], appendChild(child) {this.children.push(child);}, set innerHTML(value) {this.children = [];}});
   const context = {DANMAKU_CONSTANTS: h.constants, danmakuSettings: h.settings, document: {createElement: element}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/content/region-editor.js'), 'utf8') + '\nglobalThis.Editor = DanmakuRegionEditor;', context);
   const editor = new context.Editor();
   editor.overlay = {container: h.container};
+  editor.container = {style: {}, dataset: {}};
   editor.rowGuides = element();
+  return editor;
+}
+test('toolbar stays clear of chat when possible and keeps its side during a drag', () => {
+  const h = harness({regionTop: 0, regionHeight: 36});
+  const editor = createRegionEditor(h);
+  editor.updateBandPosition();
+  assert.equal(editor.container.dataset.toolbar, 'below');
+  editor.dragState = {edge: 'middle'};
+  h.settings.set('regionTop', 64);
+  editor.updateBandPosition();
+  assert.equal(editor.container.dataset.toolbar, 'below');
+  editor.dragState = null;
+  editor.updateBandPosition();
+  assert.equal(editor.container.dataset.toolbar, 'above');
+  h.settings.setMany({regionTop: 0, regionHeight: 100});
+  editor.updateBandPosition();
+  assert.equal(editor.container.dataset.toolbar, 'inside');
+});
+test('a clipped saved placement can be dragged without changing its visible height', async () => {
+  const h = harness({regionTop: 80, regionHeight: 100});
+  await h.settings.load();
+  const editor = createRegionEditor(h);
+  editor.updateBandPosition();
+  assert.equal(editor.container.style.height, '20%');
+  editor.dragState = {
+    edge: 'middle', startY: 0, overlayHeight: 720,
+    origTop: h.settings.get('regionTop'), origHeight: h.settings.get('regionHeight'),
+  };
+  editor.onDrag({clientY: -72});
+  assert.equal(h.settings.get('regionTop'), 70);
+  assert.equal(h.settings.get('regionHeight'), 20);
+  h.settings.set('regionTop', 100);
+  assert.equal(h.settings.get('regionTop'), 95);
+  assert.equal(h.settings.get('regionHeight'), 5);
+});
+test('row guides preserve backend row counts and show red warnings only for overlapping rows', () => {
+  const h = harness({rows: 10, regionHeight: 5});
+  const editor = createRegionEditor(h);
   editor.updateRowGuides();
   assert.equal(editor.rowGuides.children.length, 10);
   assert.ok(editor.rowGuides.children.every(guide => guide.className.includes('danmaku-row-guide-warn')));
   assert.equal(editor.rowGuides.children[9].children[0].textContent, 'Row 10');
+  const visibleLabels = () => editor.rowGuides.children.filter(guide => !guide.children[0].hidden);
+  assert.equal(visibleLabels().length, 1);
   h.settings.set('regionHeight', 100);
   editor.updateRowGuides();
   assert.equal(editor.rowGuides.children.length, 10);
   assert.ok(editor.rowGuides.children.every(guide => guide.className === 'danmaku-row-guide'));
+  assert.equal(visibleLabels().length, 10);
   h.settings.set('rows', 48);
   editor.updateRowGuides();
   assert.equal(editor.rowGuides.children.length, 10);
@@ -105,6 +160,11 @@ test('row guides preserve backend row counts and show red warnings only for over
   editor.updateRowGuides();
   assert.equal(editor.rowGuides.children.length, 48);
   assert.ok(editor.rowGuides.children.every(guide => guide.className.includes('danmaku-row-guide-warn')));
+  const labels = visibleLabels();
+  assert.equal(labels.at(-1).children[0].textContent, 'Row 48');
+  for (let i = 1; i < labels.length; i++) {
+    assert.ok(parseFloat(labels[i].style.top) - parseFloat(labels[i - 1].style.top) >= 21);
+  }
 });
 test('GPU fallback trims under DOM limits before restoring any elements and keeps requested limits', () => {
   const h = harness({renderer:'webgpu', rows:48, regionHeight:100, fontSize:12, maxActiveMessages:300});

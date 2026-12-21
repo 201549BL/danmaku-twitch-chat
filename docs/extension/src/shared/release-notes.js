@@ -2,8 +2,12 @@ const DANMAKU_RELEASE_NOTES = {
   STORAGE_KEY: 'danmakuReleaseNotes',
   ITEMS: [
     {
-      key: 'releaseNoteEmoteFallback',
-      fallback: 'Emotes that WebGPU cannot load no longer disable it or limit chat to 10 rows. Only the affected messages use the DOM renderer.',
+      key: 'releaseNoteCenteredLabels',
+      fallback: 'Settings tab and button labels are centered again on Twitch.',
+    },
+    {
+      key: 'releaseNoteBusyBadge',
+      fallback: 'The busy chat badge now appears even with a high Messages per second limit. It shows how much faster messages move when the rate cannot increase.',
     },
   ],
 
