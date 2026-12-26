@@ -2,12 +2,12 @@ const DANMAKU_RELEASE_NOTES = {
   STORAGE_KEY: 'danmakuReleaseNotes',
   ITEMS: [
     {
-      key: 'releaseNoteCenteredLabels',
-      fallback: 'Settings tab and button labels are centered again on Twitch.',
+      key: 'releaseNoteQuickChat',
+      fallback: 'Write in chat from the player. Turn on Write from the player in the Chat tab, then press T while watching.',
     },
     {
-      key: 'releaseNoteBusyBadge',
-      fallback: 'The busy chat badge now appears even with a high Messages per second limit. It shows how much faster messages move when the rate cannot increase.',
+      key: 'releaseNoteQuickChatKeys',
+      fallback: 'Press Enter to send and Esc to close. The Twitch and BetterTTV emote menus work there too.',
     },
   ],
 

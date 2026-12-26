@@ -504,6 +504,10 @@ class DanmakuSettingsPanel {
                 ${caption('showReplyContext', 'Show reply context', 'Include the replied-to user and a short quote')}
                 <input id="dsp-showReplyContext" type="checkbox" role="switch" data-setting="showReplyContext" />
               </div>
+              <div class="dsp-row">
+                ${caption('quickChat', 'Write from the player', 'Press T while watching to write in chat without opening the sidebar. Press Enter to send, or with nothing typed to close.')}
+                <input id="dsp-quickChat" type="checkbox" role="switch" data-setting="quickChat" />
+              </div>
             </div>
 
             <div class="dsp-field-label">

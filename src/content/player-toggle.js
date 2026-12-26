@@ -1,7 +1,9 @@
 class DanmakuPlayerToggle {
   constructor(options = {}) {
     this.onOpenSettings = options.onOpenSettings || null;
+    this.quickChat = options.quickChat || null;
     this.button = null;
+    this.chatButton = null;
     this.controlsContainer = null;
     this.attachCheckInterval = null;
     this._settingsListener = () => this.updateState();
@@ -87,8 +89,38 @@ class DanmakuPlayerToggle {
     this.onOpenSettings?.();
   }
 
+  updateChatButton() {
+    const container = this.button?.parentNode;
+    if (!this.quickChat?.isAvailable() || !container) {
+      this.chatButton?.remove();
+      return;
+    }
+    if (!this.chatButton) {
+      this.chatButton = document.createElement('button');
+      this.chatButton.className = 'danmaku-player-toggle danmaku-chat-button';
+      this.chatButton.setAttribute('aria-label', 'Write in chat');
+      this.chatButton.innerHTML = `
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 5h16v11H11l-4 4v-4H4z"/>
+          <path d="M8 10.5h8"/>
+        </svg>
+        <span class="danmaku-player-toggle-tooltip">
+          <span>Write in chat</span>
+          <span class="danmaku-player-toggle-tooltip-hint">Or press T</span>
+        </span>
+      `;
+      if (typeof DANMAKU_I18N !== 'undefined') DANMAKU_I18N.localizeTree(this.chatButton);
+      this.chatButton.addEventListener('click', () => this.quickChat.toggle());
+    }
+    if (this.chatButton.parentNode !== container) {
+      container.insertBefore(this.chatButton, this.button);
+    }
+    this.chatButton.setAttribute('aria-expanded', String(this.quickChat.isOpen));
+  }
+
   updateState() {
     if (!this.button) return;
+    this.updateChatButton();
     const enabled = danmakuSettings.get('enabled');
     this.button.setAttribute('aria-pressed', String(enabled));
     this.button.classList.toggle('danmaku-player-toggle--off', !enabled);
@@ -111,6 +143,8 @@ class DanmakuPlayerToggle {
       this.button.remove();
       this.button = null;
     }
+    this.chatButton?.remove();
+    this.chatButton = null;
     this.controlsContainer = null;
   }
 }

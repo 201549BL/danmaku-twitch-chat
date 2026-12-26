@@ -11,6 +11,7 @@ A Chrome MV3 extension that renders Twitch chat as scrolling overlays on the vid
 - `src/content/chat-observer.js` + `twitch-detector.js` — DOM scraping of live chat and VOD chat. Selectors live in `DANMAKU_CONSTANTS.SELECTORS`.
 - `src/content/settings-panel.js` + `.css` — in-player floating settings UI.
 - `src/content/overlay.js`, `region-editor.js`, `player-toggle.js` — overlay container, drag-to-set region, toolbar.
+- `src/content/quick-chat.js` — optional chat input on the player (`quickChat`, off by default). It is Twitch's popout chat in an iframe, restyled inside that iframe only. Test it logged in, with BetterTTV or 7TV, and in fullscreen.
 - `src/background/service-worker.js` — minimal; just wires the toolbar action.
 - `assets/` — extension icons (referenced by `manifest.json`).
 - `docs/` — GitHub Pages site. Its demo runs the real extension: `docs/extension/` is a copy of the content scripts made by `scripts/sync-site-extension.sh` (Pages only serves `docs/` and ignores symlinks), and `docs/extension-host.js` stands in for the Chrome APIs. Don't edit `docs/extension/` by hand; `release.sh` re-syncs it. The demo facecam's model, `docs/assets/bobblehead.glb`, is Bop's bobblehead with its sculpted face removed by `scripts/make-facecam-model.py` (run with Blender); `docs/face.js` draws the expressions on it. The Web Store promo tiles (`assets/promo-*.jpg`) and the share image (`docs/assets/share.png`) are screenshots of that demo, made by `scripts/make-promos.sh`; re-run it after changing the demo or the logo.

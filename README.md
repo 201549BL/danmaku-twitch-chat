@@ -15,6 +15,7 @@ A Chrome extension that displays Twitch chat as scrolling overlays on the video 
 - **Pause on hover**: animations freeze when you mouse over the chat region
 - **Live preview** with mock chat messages and a diagnostics panel showing drop statistics
 - **Emote and badge support**: Twitch native, BetterTTV, FrankerFaceZ, and 7TV emotes rendered inline; optional subscriber/moderator badges
+- **Write from the player** (off by default): press T while watching to open Twitch's own chat input over the video, without opening the sidebar
 - **Player controls toggle**: quick enable/disable button in the Twitch player controls bar
 - **Fullscreen-ready**: overlay reparents into the fullscreen element automatically
 - **Auto-save** of all settings; nothing leaves your device
@@ -31,8 +32,9 @@ A Chrome extension that displays Twitch chat as scrolling overlays on the video 
 1. Navigate to any Twitch channel (e.g. `twitch.tv/somechannel`).
 2. Chat messages appear as scrolling overlays on the video.
 3. **Use the toggle button** in the player controls (bottom-right) to quickly enable/disable the overlay. Right-click or shift-click for settings.
-4. **Hover the chat region** on the player to reveal the toolbar (rows ±, size ±, settings gear) and drag handles for resizing or moving the region.
-5. Click the gear icon to open the full settings panel. Clicking the extension's toolbar icon also opens the panel on the active Twitch tab.
+4. **Write in chat from the player** by turning on **Chat → Write from the player**. Press T or use the chat button in the player controls to open the input, Enter to send, and Escape or a click on the video to close it.
+5. **Hover the chat region** on the player to reveal the toolbar (rows ±, size ±, settings gear) and drag handles for resizing or moving the region.
+6. Click the gear icon to open the full settings panel. Clicking the extension's toolbar icon also opens the panel on the active Twitch tab.
 
 ## Settings
 
@@ -51,6 +53,7 @@ Drag the toolbar on the video to move chat and the edges to resize it. For prese
 | Show effects for | Apply effects to favorites or all chatters. DOM reduces effects to favorites during busy chat; WebGPU preserves the selected scope. |
 | Favorite chatters | Prioritize listed usernames and selected badge roles when chat gets busy |
 | Show badges | Display subscriber, moderator, etc. badges |
+| Write from the player | Off by default. Press T on a live channel to write in Twitch's own chat input over the video. Keeps an extra Twitch chat page loaded so it opens right away. |
 | Pause on hover | Freeze animations when hovering the chat region |
 | Adapt to busy chat | Turn this on in **Motion** to show more messages and shorten their time on screen automatically when chat gets busy. |
 | Highlight @mentions | Your Twitch username; messages mentioning you are highlighted |
@@ -75,6 +78,7 @@ See [`PRIVACY.md`](PRIVACY.md). Short version: the extension does not collect, t
 
 - Relies on Twitch's chat DOM structure. If Twitch ships major DOM changes the extension may need a selector update.
 - On live streams, chat is read from a hidden popout iframe to avoid interfering with the main chat panel. If Twitch changes the popout URL structure, the extension falls back to the main page chat.
+- **Write from the player** shows only the chat input. Channel points, chat settings, and replies to a message still need Twitch's chat panel. Escape keeps fullscreen open only in Chromium browsers.
 - GPU startup, device, or media failures switch to DOM. DOM limits apply during fallback without overwriting your chosen settings.
 
 ## Development
@@ -104,6 +108,7 @@ danmaku-twitch-chat/
 │   │   ├── mock-chat.js
 │   │   ├── motion-preview.js
 │   │   ├── settings-panel.js
+│   │   ├── quick-chat.js
 │   │   ├── player-toggle.js
 │   │   ├── overlay.css
 │   │   └── settings-panel.css

@@ -815,3 +815,6 @@ footer {
 @media (max-width: 400px) {
   .stream-status .rate { display: none; }
 }
+
+/* Writing in chat needs Twitch's own page, so the demo cannot offer it. */
+#danmaku-settings-panel .dsp-row:has(#dsp-quickChat) { display: none; }

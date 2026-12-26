@@ -227,6 +227,12 @@
   "settingsActiveMessages": { "message": "Active messages" },
   "settingsActiveHint": { "message": "The most messages that can be visible at once. Lower this limit to reduce clutter." },
   "settingsDensityHint": { "message": "Rows may overlap in small regions; overlapping row guides turn red. DOM fallback supports 10 rows, 100 active messages and 20 messages per second." },
-  "releaseNoteCenteredLabels": { "message": "Settings tab and button labels are centered again on Twitch." },
-  "releaseNoteBusyBadge": { "message": "The busy chat badge now appears even with a high Messages per second limit. It shows how much faster messages move when the rate cannot increase." }
+  "releaseNoteQuickChat": { "message": "Write in chat from the player. Turn on Write from the player in the Chat tab, then press T while watching." },
+  "releaseNoteQuickChatKeys": { "message": "Press Enter to send and Esc to close. The Twitch and BetterTTV emote menus work there too." },
+  "settingsQuickChat": { "message": "Write from the player" },
+  "settingsQuickChatHint": { "message": "Press T while watching to write in chat without opening the sidebar. Press Enter to send, or with nothing typed to close." },
+  "quickChatWrite": { "message": "Write in chat" },
+  "quickChatKeyHint": { "message": "Or press T" },
+  "quickChatLoading": { "message": "Loading chat…" },
+  "quickChatError": { "message": "Could not load Twitch chat." }
 }
