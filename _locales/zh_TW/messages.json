@@ -227,6 +227,12 @@
   "settingsActiveMessages": { "message": "畫面訊息數量" },
   "settingsActiveHint": { "message": "同時顯示的訊息數量上限。調低上限可讓畫面更清爽。" },
   "settingsDensityHint": { "message": "區域較小時，訊息列可以重疊，重疊列的輔助線會變紅。切換至 DOM 後，最多支援 10 列、100 則畫面訊息及每秒 20 則訊息。" },
-  "releaseNoteCenteredLabels": { "message": "設定分頁和按鈕的文字在 Twitch 上已恢復置中顯示。" },
-  "releaseNoteBusyBadge": { "message": "即使每秒訊息數上限設定得很高，聊天繁忙時也會顯示提示標記。當速率無法再提高時，標記會顯示彈幕移動加快的倍數。" }
+  "releaseNoteQuickChat": { "message": "現在可以在播放器中發言。在「聊天」分頁中開啟「在播放器中發言」，然後在觀看時按 T。" },
+  "releaseNoteQuickChatKeys": { "message": "按 Enter 傳送，按 Esc 關閉。Twitch 和 BetterTTV 的表情符號選單也可以使用。" },
+  "settingsQuickChat": { "message": "在播放器中發言" },
+  "settingsQuickChatHint": { "message": "觀看時按 T 即可發言，無需開啟側邊欄。按 Enter 傳送；未輸入內容時則關閉。" },
+  "quickChatWrite": { "message": "傳送聊天訊息" },
+  "quickChatKeyHint": { "message": "也可按 T" },
+  "quickChatLoading": { "message": "正在載入聊天…" },
+  "quickChatError": { "message": "無法載入 Twitch 聊天。" }
 }

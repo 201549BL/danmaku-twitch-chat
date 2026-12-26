@@ -227,6 +227,12 @@
   "settingsActiveMessages": { "message": "表示中のメッセージ数" },
   "settingsActiveHint": { "message": "同時に表示できるメッセージの上限です。画面をすっきりさせるには、この数を減らしてください。" },
   "settingsDensityHint": { "message": "狭い範囲では行が重なり、重なる行のガイドは赤く表示されます。DOM への切り替え時は最大 10 行、100 メッセージ、毎秒 20 メッセージに制限されます。" },
-  "releaseNoteCenteredLabels": { "message": "Twitch上で、設定のタブとボタンの文字が中央に表示されるようになりました。" },
-  "releaseNoteBusyBadge": { "message": "毎秒メッセージ数の上限を高く設定していても、混雑時のバッジが表示されるようになりました。頻度を上げられないときは、メッセージの速度の上昇を表示します。" }
+  "releaseNoteQuickChat": { "message": "プレーヤーからチャットに書き込めるようになりました。「チャット」タブで「プレーヤーから書き込む」をオンにし、視聴中にTを押してください。" },
+  "releaseNoteQuickChatKeys": { "message": "Enterで送信、Escで閉じます。TwitchとBetterTTVのエモートメニューも使えます。" },
+  "settingsQuickChat": { "message": "プレーヤーから書き込む" },
+  "settingsQuickChatHint": { "message": "視聴中にTを押すと、サイドバーを開かずにチャットへ書き込めます。Enterを押すと送信し、何も入力していなければ閉じます。" },
+  "quickChatWrite": { "message": "チャットに書き込む" },
+  "quickChatKeyHint": { "message": "Tキーでも開けます" },
+  "quickChatLoading": { "message": "チャットを読み込み中…" },
+  "quickChatError": { "message": "Twitchチャットを読み込めませんでした。" }
 }

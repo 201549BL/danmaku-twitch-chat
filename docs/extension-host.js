@@ -8,6 +8,7 @@ const EXTENSION_ID = "bapmefpfibkpmbcokkbmgjcjphdnkhch";
 const SKIPPED_SCRIPTS = new Set([
   "src/content/twitch-detector.js",
   "src/content/chat-observer.js",
+  "src/content/quick-chat.js",
   "src/content/index.js",
 ]);
 // The demo player is small next to a real one, so chat starts larger and

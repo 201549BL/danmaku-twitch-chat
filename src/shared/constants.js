@@ -14,6 +14,8 @@ const DANMAKU_CONSTANTS = {
     CHAT_TEXT: '[data-a-target="chat-line-message-body"]',
     CHAT_BADGE: '.chat-badge',
     CHAT_EMOTE: '.chat-image',
+    CHAT_INPUT: '[data-a-target="chat-input"]',
+    CHAT_STATUS: '.chat-line__status',
     // VOD chat selectors
     VOD_CHAT_CONTAINER: '.video-chat__message-list-wrapper',
     VOD_CHAT_LINE: '.vod-message',
@@ -27,6 +29,7 @@ const DANMAKU_CONSTANTS = {
     renderer: 'auto',
     enabled: true,
     fullscreenOnly: false,
+    quickChat: false,
     fontFamily: 'system',
     fontSize: 24,
     rows: 3,

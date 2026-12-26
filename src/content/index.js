@@ -14,6 +14,7 @@ class DanmakuController {
     this.settingsPanel = null;
     this.mockChat = null;
     this.playerToggle = null;
+    this.quickChat = null;
     this.initialized = false;
     this.isVod = false;
     this._videoEl = null;
@@ -25,6 +26,9 @@ class DanmakuController {
   async start() {
     await danmakuSettings.load();
     danmakuSettings.addListener(() => this.onSettingsChange());
+
+    this.quickChat = new DanmakuQuickChat();
+    this.quickChat.init();
 
     this.detector = new TwitchDetector();
     this.detector.init((event) => this.onChannelChange(event));
@@ -173,7 +177,9 @@ class DanmakuController {
     if (this.playerToggle) return;
     this.playerToggle = new DanmakuPlayerToggle({
       onOpenSettings: () => this.settingsPanel?.open(),
+      quickChat: this.quickChat,
     });
+    if (this.quickChat) this.quickChat.onStateChange = () => this.playerToggle?.updateState();
     this.playerToggle.init();
   }
 
@@ -184,6 +190,7 @@ class DanmakuController {
 
   onChannelChange(event) {
     console.log('[Danmaku] Channel change:', event);
+    this.quickChat?.setChannel(event.isStreamPage && !event.isVod ? event.channel : null);
 
     if (event.isStreamPage && event.channel) {
       if (this.initialized && event.previousChannel) {
@@ -358,6 +365,10 @@ class DanmakuController {
     if (this.mockChat) {
       this.mockChat.destroy();
       this.mockChat = null;
+    }
+    if (this.quickChat) {
+      this.quickChat.destroy();
+      this.quickChat = null;
     }
     if (this.playerToggle) {
       this.playerToggle.destroy();
