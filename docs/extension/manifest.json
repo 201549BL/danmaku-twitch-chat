@@ -1,5 +1,5 @@
 {
-  "version": "1.9.1",
+  "version": "1.10.0",
   "js": [
     "src/shared/constants.js",
     "src/shared/i18n.js",
@@ -22,6 +22,7 @@
     "src/content/mock-chat.js",
     "src/content/motion-preview.js",
     "src/content/settings-panel.js",
+    "src/content/quick-chat.js",
     "src/content/player-toggle.js",
     "src/content/index.js"
   ],
